@@ -52,7 +52,7 @@
                     <input type="password" id="cad-senha" required minlength="8"
                            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}"
                            title="Mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.">
-                    <small style="color:var(--muted); font-size:11px; display:block; margin-top:4px;">
+                    <small style="color:var(--text-sec); font-size:11px; display:block; margin-top:4px;">
                         Mín. 8 caracteres: maiúscula, minúscula, número e símbolo (ex: @, #, !).
                     </small>
                 </div>
@@ -65,7 +65,7 @@
 
         <!-- TELA VERIFICAR CÓDIGO -->
         <div id="view-verificar" class="hidden">
-            <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">Digite o código de 6 dígitos enviado para <strong id="email-verificando"></strong> (em modo dev, olhe o terminal do VS Code).</p>
+            <p style="font-size:14px; color:var(--text-sec); margin-bottom:14px;">Digite o código de 6 dígitos enviado para <strong id="email-verificando"></strong>.</p>
             <form id="form-verificar">
                 <div class="form-group"><label>Código de 6 dígitos</label><input type="text" id="cod-verificacao" maxlength="6" required placeholder="000000"></div>
                 <button type="submit" class="btn btn-primary">Confirmar e Entrar</button>
@@ -86,7 +86,7 @@
                         <input type="password" id="red-senha" minlength="8" required
                                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}"
                                title="Mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.">
-                        <small style="color:var(--muted); font-size:11px; display:block; margin-top:4px;">
+                        <small style="color:var(--text-sec); font-size:11px; display:block; margin-top:4px;">
                             Mín. 8 caracteres: maiúscula, minúscula, número e símbolo (ex: @, #, !).
                         </small>
                     </div>
@@ -100,9 +100,23 @@
     </div>
 </div>
 
+<!-- Caixa de mensagem customizada (substitui alert nativo) -->
+<div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
+    <div class="modal" style="border-radius:24px; max-width:360px; text-align:center;">
+        <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('msg-modal').classList.remove('open')">OK</button>
+    </div>
+</div>
+
 <script>
+// Redireciona se já estiver logado
 if (localStorage.getItem('dicar_token')) window.location.href = '/app.html';
 let emailAtual = '';
+
+function mostrarAviso(texto) {
+    document.getElementById('msg-texto').innerText = texto;
+    document.getElementById('msg-modal').classList.add('open');
+}
 
 function mostrarTela(id) {
     ['view-login', 'view-cadastro', 'view-verificar', 'view-esqueci'].forEach(v => document.getElementById(v).classList.add('hidden'));
@@ -120,6 +134,7 @@ async function apiAuth(rota, body) {
     return data;
 }
 
+// Login tradicional
 document.getElementById('form-login').onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -129,9 +144,10 @@ document.getElementById('form-login').onsubmit = async (e) => {
         localStorage.setItem('dicar_token', data.token);
         localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
         window.location.href = '/app.html';
-    } catch (err) { alert(err.message); }
+    } catch (err) { mostrarAviso(err.message); }
 };
 
+// Cadastro
 document.getElementById('form-cadastro').onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -141,9 +157,10 @@ document.getElementById('form-cadastro').onsubmit = async (e) => {
         await apiAuth('/cadastro', { nome, email: emailAtual, senha });
         document.getElementById('email-verificando').innerText = emailAtual;
         mostrarTela('view-verificar');
-    } catch (err) { alert(err.message); }
+    } catch (err) { mostrarAviso(err.message); }
 };
 
+// Verificação de código do cadastro
 document.getElementById('form-verificar').onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -152,46 +169,57 @@ document.getElementById('form-verificar').onsubmit = async (e) => {
         localStorage.setItem('dicar_token', data.token);
         localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
         window.location.href = '/app.html';
-    } catch (err) { alert(err.message); }
+    } catch (err) { mostrarAviso(err.message); }
 };
 
+// Solicitar recuperação de senha
 document.getElementById('form-esqueci').onsubmit = async (e) => {
     e.preventDefault();
     try {
         emailAtual = document.getElementById('esq-email').value;
         const data = await apiAuth('/esqueci-senha', { email: emailAtual });
-        alert(data.mensagem);
+        mostrarAviso(data.mensagem);
         document.getElementById('box-redefinir').classList.remove('hidden');
-    } catch (err) { alert(err.message); }
+    } catch (err) { mostrarAviso(err.message); }
 };
 
+// Salvar nova senha
 document.getElementById('form-redefinir').onsubmit = async (e) => {
     e.preventDefault();
     try {
         const codigo = document.getElementById('red-codigo').value;
         const novaSenha = document.getElementById('red-senha').value;
         const data = await apiAuth('/redefinir-senha', { email: emailAtual, codigo, novaSenha });
-        alert(data.mensagem);
+        mostrarAviso(data.mensagem);
         mostrarTela('view-login');
-    } catch (err) { alert(err.message); }
+    } catch (err) { mostrarAviso(err.message); }
 };
 
-window.onload = () => {
-    if (window.google) {
+// Inicialização segura do Google Sign-In
+function iniciarGoogleLogin() {
+    if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.initialize({
             client_id: '575054121044-65ggbrk0b4qkjqa9scag4fmmdap88btt.apps.googleusercontent.com',
+            use_fedcm_for_prompt: true,
             callback: async (response) => {
                 try {
                     const data = await apiAuth('/google', { credential: response.credential });
                     localStorage.setItem('dicar_token', data.token);
                     localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
                     window.location.href = '/app.html';
-                } catch (err) { alert(err.message); }
+                } catch (err) { mostrarAviso(err.message); }
             }
         });
-        google.accounts.id.renderButton(document.getElementById('google-btn-container'), { theme: 'outline', size: 'large', width: 352 });
+        google.accounts.id.renderButton(
+            document.getElementById('google-btn-container'),
+            { theme: 'outline', size: 'large', width: 344 }
+        );
+    } else {
+        setTimeout(iniciarGoogleLogin, 300);
     }
-};
+}
+
+window.addEventListener('DOMContentLoaded', iniciarGoogleLogin);
 </script>
 </body>
 </html>
