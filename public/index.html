@@ -100,7 +100,7 @@
     </div>
 </div>
 
-<!-- Caixa de mensagem customizada (substitui alert nativo) -->
+<!-- Caixa de mensagem customizada -->
 <div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
     <div class="modal" style="border-radius:24px; max-width:360px; text-align:center;">
         <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
@@ -109,6 +109,17 @@
 </div>
 
 <script>
+// Verifica se voltou do redirecionamento do Google com token ou erro na URL
+const urlParams = new URLSearchParams(window.location.search);
+const googleToken = urlParams.get('google_token');
+const erroGoogle = urlParams.get('erro_google');
+
+if (googleToken) {
+    localStorage.setItem('dicar_token', googleToken);
+    window.history.replaceState({}, document.title, '/index.html');
+    window.location.href = '/app.html';
+}
+
 // Redireciona se já estiver logado
 if (localStorage.getItem('dicar_token')) window.location.href = '/app.html';
 let emailAtual = '';
@@ -116,6 +127,13 @@ let emailAtual = '';
 function mostrarAviso(texto) {
     document.getElementById('msg-texto').innerText = texto;
     document.getElementById('msg-modal').classList.add('open');
+}
+
+if (erroGoogle) {
+    window.addEventListener('DOMContentLoaded', () => {
+        mostrarAviso(erroGoogle);
+        window.history.replaceState({}, document.title, '/index.html');
+    });
 }
 
 function mostrarTela(id) {
@@ -195,20 +213,13 @@ document.getElementById('form-redefinir').onsubmit = async (e) => {
     } catch (err) { mostrarAviso(err.message); }
 };
 
-// Inicialização segura do Google Sign-In
+// Inicialização do Google Sign-In em modo Redirect (sem pop-up bloqueado)
 function iniciarGoogleLogin() {
     if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.initialize({
             client_id: '575054121044-65ggbrk0b4qkjqa9scag4fmmdap88btt.apps.googleusercontent.com',
-            use_fedcm_for_prompt: true,
-            callback: async (response) => {
-                try {
-                    const data = await apiAuth('/google', { credential: response.credential });
-                    localStorage.setItem('dicar_token', data.token);
-                    localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
-                    window.location.href = '/app.html';
-                } catch (err) { mostrarAviso(err.message); }
-            }
+            ux_mode: 'redirect',
+            login_uri: window.location.origin + '/api/auth/google-redirect'
         });
         google.accounts.id.renderButton(
             document.getElementById('google-btn-container'),
