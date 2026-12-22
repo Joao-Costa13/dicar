@@ -1,0 +1,277 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
+const nodemailer = require('nodemailer');
+const rateLimit = require('express-rate-limit');
+const db = require('../config/db');
+
+const router = express.Router();
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Configura o transportador de e-mail usando Gmail + Senha de App
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+
+// Proteção contra força bruta / spam nas rotas de autenticação
+const limiterAuth = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutos
+    max: 15,
+    message: { erro: 'Muitas tentativas. Aguarde 15 minutos.' }
+});
+
+// Gera o token JWT válido por 7 dias
+function gerarToken(usuario) {
+    return jwt.sign(
+        { id: usuario.id, email: usuario.email },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+    );
+}
+
+// Gera código numérico aleatório de 6 dígitos
+function gerarCodigo6Digitos() {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Valida força da senha (mín. 8 chars, maiúscula, minúscula, número e símbolo)
+function senhaForte(senha) {
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+    return regex.test(senha);
+}
+
+// Envia o código de verificação por e-mail (ou imprime no console em modo dev)
+async function enviarEmailCodigo(email, nome, codigo, assunto) {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        console.log(`[MODO DEV - E-MAIL] Para: ${email} | Código: ${codigo}`);
+        return;
+    }
+
+    await transporter.sendMail({
+        from: `"DiCar - Diário do Carro" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: assunto,
+        html: `
+            <div style="font-family:sans-serif; max-width:480px; margin:0 auto; padding:24px; border:1px solid #e2e8f0; border-radius:16px;">
+                <h2 style="color:#1D4ED8; margin-bottom:8px;">DiCar</h2>
+                <p>Olá, <strong>${nome}</strong>!</p>
+                <p>Use o código abaixo para confirmar sua solicitação:</p>
+                <div style="background:#EFF6FF; color:#1E3A8A; font-size:28px; font-weight:bold; letter-spacing:6px; text-align:center; padding:16px; border-radius:12px; margin:20px 0;">
+                    ${codigo}
+                </div>
+                <p style="color:#64748B; font-size:13px;">Este código expira em 15 minutos.</p>
+            </div>
+        `
+    });
+}
+
+// 1. Cadastro tradicional (salva como não verificado e envia código)
+router.post('/cadastro', limiterAuth, async (req, res) => {
+    const { nome, email, senha } = req.body;
+
+    if (!nome || !email) {
+        return res.status(400).json({ erro: 'Preencha nome e e-mail.' });
+    }
+    if (!senha || !senhaForte(senha)) {
+        return res.status(400).json({
+            erro: 'A senha deve ter no mínimo 8 caracteres, com letra maiúscula, minúscula, número e caractere especial.'
+        });
+    }
+
+    try {
+        const [existentes] = await db.query('SELECT id, verificado FROM usuarios WHERE email = ?', [email]);
+        if (existentes.length > 0 && existentes[0].verificado) {
+            return res.status(400).json({ erro: 'Este e-mail já está cadastrado.' });
+        }
+
+        const senhaHash = await bcrypt.hash(senha, 10);
+        const codigo = gerarCodigo6Digitos();
+
+        if (existentes.length > 0) {
+            await db.query(
+                'UPDATE usuarios SET nome = ?, senha_hash = ?, codigo_verificacao = ?, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE email = ?',
+                [nome, senhaHash, codigo, email]
+            );
+        } else {
+            await db.query(
+                'INSERT INTO usuarios (nome, email, senha_hash, verificado, codigo_verificacao, codigo_expira_em) VALUES (?, ?, ?, FALSE, ?, DATE_ADD(NOW(), INTERVAL 15 MINUTE))',
+                [nome, email, senhaHash, codigo]
+            );
+        }
+
+        await enviarEmailCodigo(email, nome, codigo, 'Confirme sua conta no DiCar');
+        res.json({ mensagem: 'Código enviado para o seu e-mail.' });
+    } catch (err) {
+        console.error('Erro no cadastro:', err);
+        res.status(500).json({ erro: 'Erro ao cadastrar usuário ou enviar e-mail.' });
+    }
+});
+
+// 2. Verificar código de 6 dígitos do cadastro
+router.post('/verificar-email', limiterAuth, async (req, res) => {
+    const { email, codigo } = req.body;
+
+    try {
+        const [rows] = await db.query(
+            'SELECT * FROM usuarios WHERE email = ? AND codigo_verificacao = ? AND codigo_expira_em > NOW()',
+            [email, codigo.trim()]
+        );
+
+        if (rows.length === 0) {
+            return res.status(400).json({ erro: 'Código inválido ou expirado.' });
+        }
+
+        const usuario = rows[0];
+        await db.query(
+            'UPDATE usuarios SET verificado = TRUE, codigo_verificacao = NULL, codigo_expira_em = NULL WHERE id = ?',
+            [usuario.id]
+        );
+
+        const token = gerarToken(usuario);
+        res.json({
+            token,
+            usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }
+        });
+    } catch (err) {
+        console.error('Erro ao verificar e-mail:', err);
+        res.status(500).json({ erro: 'Erro ao validar código.' });
+    }
+});
+
+// 3. Login tradicional
+router.post('/login', limiterAuth, async (req, res) => {
+    const { email, senha } = req.body;
+
+    try {
+        const [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [email]);
+        if (rows.length === 0) {
+            return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+        }
+
+        const usuario = rows[0];
+        if (!usuario.verificado) {
+            return res.status(403).json({
+                erro: 'Confirme o código enviado ao seu e-mail antes de entrar.',
+                precisaVerificar: true
+            });
+        }
+        if (!usuario.senha_hash) {
+            return res.status(400).json({ erro: 'Esta conta usa Login com Google.' });
+        }
+
+        const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
+        if (!senhaValida) {
+            return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+        }
+
+        const token = gerarToken(usuario);
+        res.json({
+            token,
+            usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }
+        });
+    } catch (err) {
+        console.error('Erro no login:', err);
+        res.status(500).json({ erro: 'Erro ao fazer login.' });
+    }
+});
+
+// 4. Login / Cadastro automático com Google OAuth
+router.post('/google', async (req, res) => {
+    const { credential } = req.body;
+
+    try {
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+        const payload = ticket.getPayload();
+        const { sub: googleId, email, name } = payload;
+
+        let [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [email]);
+        let usuario;
+
+        if (rows.length === 0) {
+            const [result] = await db.query(
+                'INSERT INTO usuarios (nome, email, google_id, verificado) VALUES (?, ?, ?, TRUE)',
+                [name, email, googleId]
+            );
+            usuario = { id: result.insertId, nome: name, email };
+        } else {
+            usuario = rows[0];
+            if (!usuario.google_id) {
+                await db.query(
+                    'UPDATE usuarios SET google_id = ?, verificado = TRUE WHERE id = ?',
+                    [googleId, usuario.id]
+                );
+            }
+        }
+
+        const token = gerarToken(usuario);
+        res.json({
+            token,
+            usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }
+        });
+    } catch (err) {
+        console.error('Erro no login Google:', err);
+        res.status(401).json({ erro: 'Falha na autenticação com Google.' });
+    }
+});
+
+// 5. Esqueci minha senha (envia código de recuperação)
+router.post('/esqueci-senha', limiterAuth, async (req, res) => {
+    const { email } = req.body;
+
+    try {
+        const [rows] = await db.query('SELECT id, nome FROM usuarios WHERE email = ?', [email]);
+        if (rows.length > 0) {
+            const codigo = gerarCodigo6Digitos();
+            await db.query(
+                'UPDATE usuarios SET codigo_verificacao = ?, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?',
+                [codigo, rows[0].id]
+            );
+            await enviarEmailCodigo(email, rows[0].nome, codigo, 'Recuperação de senha - DiCar');
+        }
+        res.json({ mensagem: 'Se o e-mail existir, enviamos um código de recuperação.' });
+    } catch (err) {
+        console.error('Erro ao solicitar recuperação:', err);
+        res.status(500).json({ erro: 'Erro ao processar solicitação.' });
+    }
+});
+
+// 6. Redefinir senha com código
+router.post('/redefinir-senha', limiterAuth, async (req, res) => {
+    const { email, codigo, novaSenha } = req.body;
+
+    if (!novaSenha || !senhaForte(novaSenha)) {
+        return res.status(400).json({
+            erro: 'A nova senha deve ter no mínimo 8 caracteres, com letra maiúscula, minúscula, número e caractere especial.'
+        });
+    }
+
+    try {
+        const [rows] = await db.query(
+            'SELECT id FROM usuarios WHERE email = ? AND codigo_verificacao = ? AND codigo_expira_em > NOW()',
+            [email, codigo.trim()]
+        );
+        if (rows.length === 0) {
+            return res.status(400).json({ erro: 'Código inválido ou expirado.' });
+        }
+
+        const senhaHash = await bcrypt.hash(novaSenha, 10);
+        await db.query(
+            'UPDATE usuarios SET senha_hash = ?, verificado = TRUE, codigo_verificacao = NULL, codigo_expira_em = NULL WHERE id = ?',
+            [senhaHash, rows[0].id]
+        );
+        res.json({ mensagem: 'Senha alterada com sucesso!' });
+    } catch (err) {
+        console.error('Erro ao redefinir senha:', err);
+        res.status(500).json({ erro: 'Erro ao redefinir senha.' });
+    }
+});
+
+module.exports = router;

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiCar - Entrar</title>
+    <link rel="icon" type="image/jpeg" href="/img/logo.jpeg">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="auth-body">
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="logo-box">
+            <img src="/img/logo.jpeg" alt="Logo DiCar" class="logo-img">
+            <h1>DiCar</h1>
+            <p>O diário completo do seu carro</p>
+        </div>
+
+        <!-- TELA LOGIN -->
+        <div id="view-login">
+            <form id="form-login">
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" id="login-email" required placeholder="seu@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-senha" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+
+            <div style="text-align:right; margin-top:10px;">
+                <button class="link-btn" onclick="mostrarTela('view-esqueci')">Esqueci minha senha</button>
+            </div>
+
+            <div class="divider">ou</div>
+            <div id="google-btn-container" style="display:flex; justify-content:center; margin-bottom:14px;"></div>
+
+            <button class="btn btn-outline" onclick="mostrarTela('view-cadastro')">Criar nova conta</button>
+        </div>
+
+        <!-- TELA CADASTRO -->
+        <div id="view-cadastro" class="hidden">
+            <form id="form-cadastro">
+                <div class="form-group"><label>Nome</label><input type="text" id="cad-nome" required></div>
+                <div class="form-group"><label>E-mail</label><input type="email" id="cad-email" required></div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="cad-senha" required minlength="8"
+                           pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}"
+                           title="Mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.">
+                    <small style="color:var(--muted); font-size:11px; display:block; margin-top:4px;">
+                        Mín. 8 caracteres: maiúscula, minúscula, número e símbolo (ex: @, #, !).
+                    </small>
+                </div>
+                <button type="submit" class="btn btn-primary">Enviar Código de Verificação</button>
+            </form>
+            <div style="text-align:center; margin-top:14px;">
+                <button class="link-btn" onclick="mostrarTela('view-login')">Já tenho conta</button>
+            </div>
+        </div>
+
+        <!-- TELA VERIFICAR CÓDIGO -->
+        <div id="view-verificar" class="hidden">
+            <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">Digite o código de 6 dígitos enviado para <strong id="email-verificando"></strong> (em modo dev, olhe o terminal do VS Code).</p>
+            <form id="form-verificar">
+                <div class="form-group"><label>Código de 6 dígitos</label><input type="text" id="cod-verificacao" maxlength="6" required placeholder="000000"></div>
+                <button type="submit" class="btn btn-primary">Confirmar e Entrar</button>
+            </form>
+        </div>
+
+        <!-- TELA ESQUECI SENHA -->
+        <div id="view-esqueci" class="hidden">
+            <form id="form-esqueci">
+                <div class="form-group"><label>Seu e-mail cadastrado</label><input type="email" id="esq-email" required></div>
+                <button type="submit" class="btn btn-primary">Enviar Código de Recuperação</button>
+            </form>
+            <div id="box-redefinir" class="hidden" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+                <form id="form-redefinir">
+                    <div class="form-group"><label>Código recebido</label><input type="text" id="red-codigo" maxlength="6" required></div>
+                    <div class="form-group">
+                        <label>Nova Senha</label>
+                        <input type="password" id="red-senha" minlength="8" required
+                               pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}"
+                               title="Mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.">
+                        <small style="color:var(--muted); font-size:11px; display:block; margin-top:4px;">
+                            Mín. 8 caracteres: maiúscula, minúscula, número e símbolo (ex: @, #, !).
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Salvar Nova Senha</button>
+                </form>
+            </div>
+            <div style="text-align:center; margin-top:14px;">
+                <button class="link-btn" onclick="mostrarTela('view-login')">Voltar ao login</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+if (localStorage.getItem('dicar_token')) window.location.href = '/app.html';
+let emailAtual = '';
+
+function mostrarTela(id) {
+    ['view-login', 'view-cadastro', 'view-verificar', 'view-esqueci'].forEach(v => document.getElementById(v).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+}
+
+async function apiAuth(rota, body) {
+    const res = await fetch('/api/auth' + rota, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.erro || 'Erro na requisição');
+    return data;
+}
+
+document.getElementById('form-login').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+        const email = document.getElementById('login-email').value;
+        const senha = document.getElementById('login-senha').value;
+        const data = await apiAuth('/login', { email, senha });
+        localStorage.setItem('dicar_token', data.token);
+        localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
+        window.location.href = '/app.html';
+    } catch (err) { alert(err.message); }
+};
+
+document.getElementById('form-cadastro').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+        const nome = document.getElementById('cad-nome').value;
+        emailAtual = document.getElementById('cad-email').value;
+        const senha = document.getElementById('cad-senha').value;
+        await apiAuth('/cadastro', { nome, email: emailAtual, senha });
+        document.getElementById('email-verificando').innerText = emailAtual;
+        mostrarTela('view-verificar');
+    } catch (err) { alert(err.message); }
+};
+
+document.getElementById('form-verificar').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+        const codigo = document.getElementById('cod-verificacao').value;
+        const data = await apiAuth('/verificar-email', { email: emailAtual, codigo });
+        localStorage.setItem('dicar_token', data.token);
+        localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
+        window.location.href = '/app.html';
+    } catch (err) { alert(err.message); }
+};
+
+document.getElementById('form-esqueci').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+        emailAtual = document.getElementById('esq-email').value;
+        const data = await apiAuth('/esqueci-senha', { email: emailAtual });
+        alert(data.mensagem);
+        document.getElementById('box-redefinir').classList.remove('hidden');
+    } catch (err) { alert(err.message); }
+};
+
+document.getElementById('form-redefinir').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+        const codigo = document.getElementById('red-codigo').value;
+        const novaSenha = document.getElementById('red-senha').value;
+        const data = await apiAuth('/redefinir-senha', { email: emailAtual, codigo, novaSenha });
+        alert(data.mensagem);
+        mostrarTela('view-login');
+    } catch (err) { alert(err.message); }
+};
+
+window.onload = () => {
+    if (window.google) {
+        google.accounts.id.initialize({
+            client_id: '575054121044-65ggbrk0b4qkjqa9scag4fmmdap88btt.apps.googleusercontent.com',
+            callback: async (response) => {
+                try {
+                    const data = await apiAuth('/google', { credential: response.credential });
+                    localStorage.setItem('dicar_token', data.token);
+                    localStorage.setItem('dicar_user', JSON.stringify(data.usuario));
+                    window.location.href = '/app.html';
+                } catch (err) { alert(err.message); }
+            }
+        });
+        google.accounts.id.renderButton(document.getElementById('google-btn-container'), { theme: 'outline', size: 'large', width: 352 });
+    }
+};
+</script>
+</body>
+</html>
