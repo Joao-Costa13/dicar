@@ -354,7 +354,8 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 .relatorio-destaques strong { display: block; font-size: 15px; font-weight: 800; }
 
 .categorias-lista { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.categoria-linha { display: grid; grid-template-columns: 7.5rem 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+/* Colunas de largura fixa: todas as barras têm o mesmo trilho, senão o comprimento não é comparável */
+.categoria-linha { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 7.25rem; align-items: center; gap: 10px; font-size: 13px; }
 .categoria-nome { font-weight: 600; white-space: nowrap; }
 .categoria-barra { height: 10px; background: #F1F5F9; border-radius: 4px; overflow: hidden; }
 .categoria-barra span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
