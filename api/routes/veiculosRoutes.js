@@ -1,9 +1,13 @@
 const express = require('express');
 const db = require('../config/db');
 const verificarToken = require('../middlewares/auth');
+const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
 
 const router = express.Router();
 router.use(verificarToken);
+// Sub-rotas do veículo (financiamento, parcelas) só executam se ele for do usuário logado.
+// PUT e DELETE de /:id agem sobre o próprio veículo e já filtram por usuario_id na query.
+router.param('veiculoId', exigirDonoVeiculo);
 
 router.get('/', async (req, res) => {
     try {
@@ -52,34 +56,28 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
-router.get('/:id/financiamento', async (req, res) => {
+router.get('/:veiculoId/financiamento', async (req, res) => {
     try {
-        const [veiculos] = await db.query('SELECT * FROM veiculos WHERE id = ? AND usuario_id = ?', [req.params.id, req.usuarioId]);
-        if (veiculos.length === 0) return res.status(404).json({ erro: 'Veículo não encontrado.' });
-
-        const [parcelas] = await db.query('SELECT * FROM parcelas_pagas WHERE veiculo_id = ? ORDER BY numero_parcela DESC', [req.params.id]);
+        const [parcelas] = await db.query('SELECT * FROM parcelas_pagas WHERE veiculo_id = ? ORDER BY numero_parcela DESC', [req.veiculo.id]);
         const totalPago = parcelas.reduce((acc, p) => acc + Number(p.valor_pago), 0);
 
         res.json({
-            veiculo: veiculos[0],
+            veiculo: req.veiculo,
             parcelas,
             totalPago,
-            restante: Math.max(0, Number(veiculos[0].valor_total_financiado) - totalPago)
+            restante: Math.max(0, Number(req.veiculo.valor_total_financiado) - totalPago)
         });
     } catch (err) {
         res.status(500).json({ erro: 'Erro ao buscar financiamento.' });
     }
 });
 
-router.post('/:id/parcelas', async (req, res) => {
+router.post('/:veiculoId/parcelas', async (req, res) => {
     const { numero_parcela, valor_pago, data_pagamento, observacao } = req.body;
     try {
-        const [veiculos] = await db.query('SELECT id FROM veiculos WHERE id = ? AND usuario_id = ?', [req.params.id, req.usuarioId]);
-        if (veiculos.length === 0) return res.status(403).json({ erro: 'Acesso negado.' });
-
         await db.query(
             'INSERT INTO parcelas_pagas (veiculo_id, numero_parcela, valor_pago, data_pagamento, observacao) VALUES (?, ?, ?, ?, ?)',
-            [req.params.id, numero_parcela, valor_pago, data_pagamento, observacao || null]
+            [req.veiculo.id, numero_parcela, valor_pago, data_pagamento, observacao || null]
         );
         res.status(201).json({ mensagem: 'Parcela registrada!' });
     } catch (err) {
@@ -88,12 +86,9 @@ router.post('/:id/parcelas', async (req, res) => {
     }
 });
 
-router.delete('/:id/parcelas/:parcelaId', async (req, res) => {
+router.delete('/:veiculoId/parcelas/:parcelaId', async (req, res) => {
     try {
-        const [veiculos] = await db.query('SELECT id FROM veiculos WHERE id = ? AND usuario_id = ?', [req.params.id, req.usuarioId]);
-        if (veiculos.length === 0) return res.status(403).json({ erro: 'Acesso negado.' });
-
-        await db.query('DELETE FROM parcelas_pagas WHERE id = ? AND veiculo_id = ?', [req.params.parcelaId, req.params.id]);
+        await db.query('DELETE FROM parcelas_pagas WHERE id = ? AND veiculo_id = ?', [req.params.parcelaId, req.veiculo.id]);
         res.json({ mensagem: 'Parcela removida.' });
     } catch (err) {
         res.status(500).json({ erro: 'Erro ao remover parcela.' });

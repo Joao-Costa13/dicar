@@ -12,8 +12,9 @@ const MEU_VEICULO = 100;
 // Simula: o veículo 100 é do usuário 1; qualquer outro veículo não é.
 function bancoComDono(outras = () => [[]]) {
     db.responder((sql, params) => {
-        if (sql.startsWith('SELECT id FROM veiculos WHERE id = ? AND usuario_id = ?')) {
-            return [Number(params[0]) === MEU_VEICULO && params[1] === USUARIO ? [{ id: MEU_VEICULO }] : []];
+        if (sql.startsWith('SELECT * FROM veiculos WHERE id = ? AND usuario_id = ?')) {
+            const meu = Number(params[0]) === MEU_VEICULO && params[1] === USUARIO;
+            return [meu ? [{ id: MEU_VEICULO, usuario_id: USUARIO, valor_total_financiado: '1000.00' }] : []];
         }
         return outras(sql, params);
     });
@@ -29,13 +30,53 @@ test('sem token responde 401 e com token inválido responde 403', async () => {
     assert.equal(tokenRuim.status, 403);
 });
 
-test('veículo de outro usuário responde 403 sem consultar os dados', async () => {
-    bancoComDono(() => { throw new Error('não deveria consultar'); });
+// A3: todas as rotas com :veiculoId passam pela mesma checagem de dono
+const ROTAS_DO_VEICULO = [
+    ['GET', '/api/dados/999/pendencias'],
+    ['POST', '/api/dados/999/pendencias'],
+    ['PUT', '/api/dados/999/pendencias/1'],
+    ['POST', '/api/dados/999/pendencias/1/concluir'],
+    ['DELETE', '/api/dados/999/pendencias/1'],
+    ['GET', '/api/dados/999/manutencoes'],
+    ['POST', '/api/dados/999/manutencoes'],
+    ['PUT', '/api/dados/999/manutencoes/1'],
+    ['DELETE', '/api/dados/999/manutencoes/1'],
+    ['GET', '/api/dados/999/custos/2026-12'],
+    ['POST', '/api/dados/999/fixos'],
+    ['PUT', '/api/dados/999/fixos/1'],
+    ['DELETE', '/api/dados/999/fixos/1'],
+    ['POST', '/api/dados/999/fixos/1/pagar'],
+    ['DELETE', '/api/dados/999/pagamentos-fixos/1'],
+    ['POST', '/api/dados/999/abastecimentos'],
+    ['PUT', '/api/dados/999/abastecimentos/1'],
+    ['DELETE', '/api/dados/999/abastecimentos/1'],
+    ['GET', '/api/veiculos/999/financiamento'],
+    ['POST', '/api/veiculos/999/parcelas'],
+    ['DELETE', '/api/veiculos/999/parcelas/1']
+];
 
-    const res = await chamar('GET', '/api/dados/999/pendencias', { token: tokenDe(USUARIO) });
+for (const [metodo, rota] of ROTAS_DO_VEICULO) {
+    test(`A3: ${metodo} ${rota} com veículo de outro usuário responde 404 sem tocar nos dados`, async () => {
+        bancoComDono(() => { throw new Error('não deveria consultar'); });
 
-    assert.equal(res.status, 403);
-    assert.equal(db.consultas('FROM pendencias').length, 0);
+        const res = await chamar(metodo, rota, { token: tokenDe(USUARIO), body: metodo === 'GET' ? undefined : {} });
+
+        assert.equal(res.status, 404);
+        assert.equal(db.chamadas.length, 1, 'só a checagem de dono deve rodar');
+    });
+}
+
+test('A3: financiamento usa o veículo carregado pela checagem de dono', async () => {
+    bancoComDono((sql) => {
+        if (sql.startsWith('SELECT * FROM parcelas_pagas')) return [[{ valor_pago: '250.00' }]];
+    });
+
+    const res = await chamar('GET', `/api/veiculos/${MEU_VEICULO}/financiamento`, { token: tokenDe(USUARIO) });
+
+    assert.equal(res.status, 200);
+    assert.equal(res.json.totalPago, 250);
+    assert.equal(res.json.restante, 750);
+    assert.equal(db.chamadas.length, 2);
 });
 
 // ==================== S2: pagamentos de despesas fixas ====================
