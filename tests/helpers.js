@@ -55,10 +55,14 @@ async function parar() {
     await new Promise(resolve => servidor.close(resolve));
 }
 
-async function chamar(metodo, rota, { body, token, form, cookie } = {}) {
+async function chamar(metodo, rota, { body, token, form, cookie, bruto } = {}) {
     const headers = {};
     let corpo;
-    if (form) {
+    if (bruto !== undefined) {
+        // Texto enviado como está, declarado como JSON (para testar JSON malformado)
+        headers['Content-Type'] = 'application/json';
+        corpo = bruto;
+    } else if (form) {
         headers['Content-Type'] = 'application/x-www-form-urlencoded';
         corpo = new URLSearchParams(form).toString();
     } else if (body) {

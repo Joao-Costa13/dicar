@@ -2,12 +2,30 @@ const express = require('express');
 const db = require('../config/db');
 const verificarToken = require('../middlewares/auth');
 const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
+const { r, validar } = require('../validacao');
 
 const router = express.Router();
 router.use(verificarToken);
 // Sub-rotas do veículo (financiamento, parcelas) só executam se ele for do usuário logado.
 // PUT e DELETE de /:id agem sobre o próprio veículo e já filtram por usuario_id na query.
 router.param('veiculoId', exigirDonoVeiculo);
+
+// Limites seguem as colunas de db/schema.sql
+const schemaVeiculo = {
+    modelo: r.texto(100),
+    ano: r.inteiro(1900, new Date().getFullYear() + 1),
+    financiado: r.booleano(),
+    valor_total_financiado: r.dinheiro({ padrao: 0 }),
+    valor_parcela_base: r.dinheiro({ padrao: 0 }),
+    parcelas_totais: r.inteiro(0, 1000, { padrao: 0 })
+};
+
+const schemaParcela = {
+    numero_parcela: r.inteiro(1, 1000),
+    valor_pago: r.dinheiro(),
+    data_pagamento: r.data(),
+    observacao: r.texto(150, { padrao: null })
+};
 
 router.get('/', async (req, res) => {
     try {
@@ -18,14 +36,13 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
-    const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.body;
-    if (!modelo || !ano) return res.status(400).json({ erro: 'Modelo e ano são obrigatórios.' });
+router.post('/', validar(schemaVeiculo), async (req, res) => {
+    const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
 
     try {
         const [result] = await db.query(
             'INSERT INTO veiculos (usuario_id, modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [req.usuarioId, modelo, ano, !!financiado, valor_total_financiado || 0, valor_parcela_base || 0, parcelas_totais || 0]
+            [req.usuarioId, modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais]
         );
         res.status(201).json({ id: result.insertId, mensagem: 'Veículo cadastrado!' });
     } catch (err) {
@@ -33,12 +50,12 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
-    const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.body;
+router.put('/:id', validar(schemaVeiculo), async (req, res) => {
+    const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
     try {
         await db.query(
             'UPDATE veiculos SET modelo = ?, ano = ?, financiado = ?, valor_total_financiado = ?, valor_parcela_base = ?, parcelas_totais = ? WHERE id = ? AND usuario_id = ?',
-            [modelo, ano, !!financiado, valor_total_financiado || 0, valor_parcela_base || 0, parcelas_totais || 0, req.params.id, req.usuarioId]
+            [modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais, req.params.id, req.usuarioId]
         );
         res.json({ mensagem: 'Veículo atualizado!' });
     } catch (err) {
@@ -72,12 +89,12 @@ router.get('/:veiculoId/financiamento', async (req, res) => {
     }
 });
 
-router.post('/:veiculoId/parcelas', async (req, res) => {
-    const { numero_parcela, valor_pago, data_pagamento, observacao } = req.body;
+router.post('/:veiculoId/parcelas', validar(schemaParcela), async (req, res) => {
+    const { numero_parcela, valor_pago, data_pagamento, observacao } = req.dados;
     try {
         await db.query(
             'INSERT INTO parcelas_pagas (veiculo_id, numero_parcela, valor_pago, data_pagamento, observacao) VALUES (?, ?, ?, ?, ?)',
-            [req.veiculo.id, numero_parcela, valor_pago, data_pagamento, observacao || null]
+            [req.veiculo.id, numero_parcela, valor_pago, data_pagamento, observacao]
         );
         res.status(201).json({ mensagem: 'Parcela registrada!' });
     } catch (err) {

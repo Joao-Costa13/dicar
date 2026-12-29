@@ -6,6 +6,7 @@ const { OAuth2Client } = require('google-auth-library');
 const nodemailer = require('nodemailer');
 const rateLimit = require('express-rate-limit');
 const db = require('../config/db');
+const { r, validar } = require('../validacao');
 
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -107,16 +108,9 @@ async function enviarEmailCodigo(email, nome, codigo, assunto) {
 }
 
 // 1. Cadastro tradicional (envia código)
-router.post('/cadastro', limiterAuth, async (req, res) => {
-    const { email, senha } = req.body;
-    const nome = typeof req.body.nome === 'string' ? req.body.nome.trim() : '';
-    if (!nome || !email) {
-        return res.status(400).json({ erro: 'Preencha nome e e-mail.' });
-    }
-    if (nome.length > 100) {
-        return res.status(400).json({ erro: 'O nome deve ter no máximo 100 caracteres.' });
-    }
-    if (!senha || !senhaForte(senha)) {
+router.post('/cadastro', limiterAuth, validar({ nome: r.texto(100), email: r.email(), senha: r.senha() }), async (req, res) => {
+    const { nome, email, senha } = req.dados;
+    if (!senhaForte(senha)) {
         return res.status(400).json({
             erro: 'A senha deve ter no mínimo 8 caracteres, com letra maiúscula, minúscula, número e caractere especial.'
         });
@@ -152,12 +146,12 @@ router.post('/cadastro', limiterAuth, async (req, res) => {
 });
 
 // 2. Verificar código de cadastro
-router.post('/verificar-email', limiterAuth, async (req, res) => {
-    const { email, codigo } = req.body;
+router.post('/verificar-email', limiterAuth, validar({ email: r.email(), codigo: r.codigo() }), async (req, res) => {
+    const { email, codigo } = req.dados;
     try {
         const [rows] = await db.query(
             'SELECT * FROM usuarios WHERE email = ? AND codigo_verificacao = ? AND codigo_expira_em > NOW()',
-            [email, codigo.trim()]
+            [email, codigo]
         );
         if (rows.length === 0) {
             return res.status(400).json({ erro: 'Código inválido ou expirado.' });
@@ -174,8 +168,8 @@ router.post('/verificar-email', limiterAuth, async (req, res) => {
 });
 
 // 3. Login tradicional
-router.post('/login', limiterAuth, async (req, res) => {
-    const { email, senha } = req.body;
+router.post('/login', limiterAuth, validar({ email: r.email(), senha: r.senha() }), async (req, res) => {
+    const { email, senha } = req.dados;
     try {
         const [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [email]);
         if (rows.length === 0) return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
@@ -276,8 +270,8 @@ router.post('/google-redirect', async (req, res) => {
 });
 
 // 5. Esqueci minha senha
-router.post('/esqueci-senha', limiterAuth, async (req, res) => {
-    const { email } = req.body;
+router.post('/esqueci-senha', limiterAuth, validar({ email: r.email() }), async (req, res) => {
+    const { email } = req.dados;
     try {
         const [rows] = await db.query('SELECT id, nome FROM usuarios WHERE email = ?', [email]);
         if (rows.length > 0) {
@@ -295,9 +289,9 @@ router.post('/esqueci-senha', limiterAuth, async (req, res) => {
 });
 
 // 6. Redefinir senha com código
-router.post('/redefinir-senha', limiterAuth, async (req, res) => {
-    const { email, codigo, novaSenha } = req.body;
-    if (!novaSenha || !senhaForte(novaSenha)) {
+router.post('/redefinir-senha', limiterAuth, validar({ email: r.email(), codigo: r.codigo(), novaSenha: r.senha() }), async (req, res) => {
+    const { email, codigo, novaSenha } = req.dados;
+    if (!senhaForte(novaSenha)) {
         return res.status(400).json({
             erro: 'A nova senha deve ter no mínimo 8 caracteres, com letra maiúscula, minúscula, número e caractere especial.'
         });
@@ -306,7 +300,7 @@ router.post('/redefinir-senha', limiterAuth, async (req, res) => {
     try {
         const [rows] = await db.query(
             'SELECT id FROM usuarios WHERE email = ? AND codigo_verificacao = ? AND codigo_expira_em > NOW()',
-            [email, codigo.trim()]
+            [email, codigo]
         );
         if (rows.length === 0) return res.status(400).json({ erro: 'Código inválido ou expirado.' });
 

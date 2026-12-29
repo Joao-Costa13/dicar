@@ -2,12 +2,49 @@ const express = require('express');
 const db = require('../config/db');
 const verificarToken = require('../middlewares/auth');
 const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
+const { r, aplicar, validar } = require('../validacao');
 
 const router = express.Router();
 router.use(verificarToken);
 // Toda rota abaixo tem :veiculoId e só executa se o veículo for do usuário logado.
 // Recursos filhos (pendência, pagamento etc.) ainda precisam filtrar por veiculo_id na query.
 router.param('veiculoId', exigirDonoVeiculo);
+
+// ==================== SCHEMAS DE ENTRADA ====================
+// Limites seguem as colunas de db/schema.sql
+const schemaPendencia = {
+    titulo: r.texto(120),
+    prioridade: r.opcao(['ALTA', 'MEDIA', 'BAIXA'], { padrao: 'MEDIA' })
+};
+
+const camposServico = {
+    data_servico: r.data(),
+    km_servico: r.inteiro(0, 9999999, { padrao: null }),
+    km_proxima: r.inteiro(0, 9999999, { padrao: null }),
+    data_proxima: r.mesAno({ padrao: null }),
+    valor: r.dinheiro({ padrao: 0 }),
+    valor_mao_obra: r.dinheiro({ padrao: 0 }),
+    link_comprovante: r.link()
+};
+const schemaManutencao = { titulo: r.texto(120), ...camposServico };
+
+const schemaFixo = {
+    titulo: r.texto(100),
+    valor_padrao: r.dinheiro(),
+    dia_vencimento: r.inteiro(1, 31, { padrao: 10 }),
+    link_pasta_drive: r.link()
+};
+
+const schemaPagamentoFixo = {
+    mes_ano: r.mesAno(),
+    valor_pago: r.dinheiro(),
+    data_pagamento: r.data()
+};
+
+const schemaAbastecimento = {
+    data_abastecimento: r.data(),
+    valor: r.dinheiro()
+};
 
 // ==================== PENDÊNCIAS ====================
 router.get('/:veiculoId/pendencias', async (req, res) => {
@@ -18,17 +55,17 @@ router.get('/:veiculoId/pendencias', async (req, res) => {
     res.json(rows);
 });
 
-router.post('/:veiculoId/pendencias', async (req, res) => {
-    const { titulo, prioridade } = req.body;
+router.post('/:veiculoId/pendencias', validar(schemaPendencia), async (req, res) => {
+    const { titulo, prioridade } = req.dados;
     await db.query(
         'INSERT INTO pendencias (veiculo_id, titulo, prioridade) VALUES (?, ?, ?)',
-        [req.params.veiculoId, titulo, prioridade || 'MEDIA']
+        [req.params.veiculoId, titulo, prioridade]
     );
     res.status(201).json({ mensagem: 'Pendência adicionada!' });
 });
 
-router.put('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
-    const { titulo, prioridade } = req.body;
+router.put('/:veiculoId/pendencias/:pendenciaId', validar(schemaPendencia), async (req, res) => {
+    const { titulo, prioridade } = req.dados;
     await db.query(
         'UPDATE pendencias SET titulo = ?, prioridade = ? WHERE id = ? AND veiculo_id = ?',
         [titulo, prioridade, req.params.pendenciaId, req.params.veiculoId]
@@ -37,16 +74,20 @@ router.put('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
 });
 
 router.post('/:veiculoId/pendencias/:pendenciaId/concluir', async (req, res) => {
-    const { salvarHistorico, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = req.body;
+    const body = req.body || {};
+    const salvarHistorico = r.booleano()(body.salvarHistorico);
+    // Os dados do serviço só são exigidos quando a pendência vai para o histórico
+    const servico = salvarHistorico ? aplicar(camposServico, body) : null;
 
     const [pRows] = await db.query('SELECT * FROM pendencias WHERE id = ? AND veiculo_id = ?', [req.params.pendenciaId, req.params.veiculoId]);
     if (pRows.length === 0) return res.status(404).json({ erro: 'Pendência não encontrada.' });
 
     const item = pRows[0];
-    if (salvarHistorico) {
+    if (servico) {
+        const { data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = servico;
         await db.query(
             'INSERT INTO manutencoes (veiculo_id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [req.params.veiculoId, item.titulo, data_servico, km_servico || null, km_proxima || null, data_proxima || null, valor || 0, valor_mao_obra || 0, link_comprovante || null]
+            [req.params.veiculoId, item.titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante]
         );
     }
 
@@ -65,20 +106,20 @@ router.get('/:veiculoId/manutencoes', async (req, res) => {
     res.json(rows);
 });
 
-router.post('/:veiculoId/manutencoes', async (req, res) => {
-    const { titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = req.body;
+router.post('/:veiculoId/manutencoes', validar(schemaManutencao), async (req, res) => {
+    const { titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = req.dados;
     await db.query(
         'INSERT INTO manutencoes (veiculo_id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [req.params.veiculoId, titulo, data_servico, km_servico || null, km_proxima || null, data_proxima || null, valor || 0, valor_mao_obra || 0, link_comprovante || null]
+        [req.params.veiculoId, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante]
     );
     res.status(201).json({ mensagem: 'Manutenção registrada!' });
 });
 
-router.put('/:veiculoId/manutencoes/:manutencaoId', async (req, res) => {
-    const { titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = req.body;
+router.put('/:veiculoId/manutencoes/:manutencaoId', validar(schemaManutencao), async (req, res) => {
+    const { titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = req.dados;
     await db.query(
         'UPDATE manutencoes SET titulo = ?, data_servico = ?, km_servico = ?, km_proxima = ?, data_proxima = ?, valor = ?, valor_mao_obra = ?, link_comprovante = ? WHERE id = ? AND veiculo_id = ?',
-        [titulo, data_servico, km_servico || null, km_proxima || null, data_proxima || null, valor || 0, valor_mao_obra || 0, link_comprovante || null, req.params.manutencaoId, req.params.veiculoId]
+        [titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante, req.params.manutencaoId, req.params.veiculoId]
     );
     res.json({ mensagem: 'Manutenção atualizada!' });
 });
@@ -90,7 +131,8 @@ router.delete('/:veiculoId/manutencoes/:manutencaoId', async (req, res) => {
 
 // ==================== CUSTOS MENSAIS (FIXOS + GASOLINA) ====================
 router.get('/:veiculoId/custos/:mesAno', async (req, res) => {
-    const { veiculoId, mesAno } = req.params;
+    const { veiculoId } = req.params;
+    const mesAno = r.mesAno()(req.params.mesAno, 'mês');
 
     const [fixos] = await db.query(
         `SELECT df.*, pf.id AS pagamento_id, pf.valor_pago, pf.data_pagamento
@@ -108,20 +150,20 @@ router.get('/:veiculoId/custos/:mesAno', async (req, res) => {
     res.json({ fixos, abastecimentos });
 });
 
-router.post('/:veiculoId/fixos', async (req, res) => {
-    const { titulo, valor_padrao, dia_vencimento, link_pasta_drive } = req.body;
+router.post('/:veiculoId/fixos', validar(schemaFixo), async (req, res) => {
+    const { titulo, valor_padrao, dia_vencimento, link_pasta_drive } = req.dados;
     await db.query(
         'INSERT INTO despesas_fixas (veiculo_id, titulo, valor_padrao, dia_vencimento, link_pasta_drive) VALUES (?, ?, ?, ?, ?)',
-        [req.params.veiculoId, titulo, valor_padrao, dia_vencimento || 10, link_pasta_drive || null]
+        [req.params.veiculoId, titulo, valor_padrao, dia_vencimento, link_pasta_drive]
     );
     res.status(201).json({ mensagem: 'Despesa fixa criada!' });
 });
 
-router.put('/:veiculoId/fixos/:fixoId', async (req, res) => {
-    const { titulo, valor_padrao, dia_vencimento, link_pasta_drive } = req.body;
+router.put('/:veiculoId/fixos/:fixoId', validar(schemaFixo), async (req, res) => {
+    const { titulo, valor_padrao, dia_vencimento, link_pasta_drive } = req.dados;
     await db.query(
         'UPDATE despesas_fixas SET titulo = ?, valor_padrao = ?, dia_vencimento = ?, link_pasta_drive = ? WHERE id = ? AND veiculo_id = ?',
-        [titulo, valor_padrao, dia_vencimento, link_pasta_drive || null, req.params.fixoId, req.params.veiculoId]
+        [titulo, valor_padrao, dia_vencimento, link_pasta_drive, req.params.fixoId, req.params.veiculoId]
     );
     res.json({ mensagem: 'Despesa fixa atualizada!' });
 });
@@ -131,8 +173,8 @@ router.delete('/:veiculoId/fixos/:fixoId', async (req, res) => {
     res.json({ mensagem: 'Despesa fixa removida.' });
 });
 
-router.post('/:veiculoId/fixos/:fixoId/pagar', async (req, res) => {
-    const { mes_ano, valor_pago, data_pagamento } = req.body;
+router.post('/:veiculoId/fixos/:fixoId/pagar', validar(schemaPagamentoFixo), async (req, res) => {
+    const { mes_ano, valor_pago, data_pagamento } = req.dados;
 
     // A despesa fixa precisa pertencer ao veículo validado acima
     const [fixos] = await db.query('SELECT id FROM despesas_fixas WHERE id = ? AND veiculo_id = ?', [req.params.fixoId, req.params.veiculoId]);
@@ -162,8 +204,8 @@ router.delete('/:veiculoId/pagamentos-fixos/:pagamentoId', async (req, res) => {
     res.json({ mensagem: 'Pagamento desfeito.' });
 });
 
-router.post('/:veiculoId/abastecimentos', async (req, res) => {
-    const { data_abastecimento, valor } = req.body;
+router.post('/:veiculoId/abastecimentos', validar(schemaAbastecimento), async (req, res) => {
+    const { data_abastecimento, valor } = req.dados;
     await db.query(
         'INSERT INTO abastecimentos (veiculo_id, data_abastecimento, valor) VALUES (?, ?, ?)',
         [req.params.veiculoId, data_abastecimento, valor]
@@ -171,8 +213,8 @@ router.post('/:veiculoId/abastecimentos', async (req, res) => {
     res.status(201).json({ mensagem: 'Abastecimento salvo!' });
 });
 
-router.put('/:veiculoId/abastecimentos/:id', async (req, res) => {
-    const { data_abastecimento, valor } = req.body;
+router.put('/:veiculoId/abastecimentos/:id', validar(schemaAbastecimento), async (req, res) => {
+    const { data_abastecimento, valor } = req.dados;
     await db.query(
         'UPDATE abastecimentos SET data_abastecimento = ?, valor = ? WHERE id = ? AND veiculo_id = ?',
         [data_abastecimento, valor, req.params.id, req.params.veiculoId]
