@@ -2,7 +2,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { gerarExtratoXlsx, LINHA_CABECALHO } = require('../api/extratoXlsx');
+const { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA } = require('../api/extratoXlsx');
 const { gerarExtratoCsv, COLUNAS } = require('../api/extrato');
 const { db, iniciar, parar, tokenDe, base } = require('./helpers');
 
@@ -12,7 +12,7 @@ after(parar);
 const dados = {
     manutencoes: [
         { id: 1, titulo: 'Troca de óleo', data_servico: new Date('2026-03-10T00:00:00Z'), km_servico: 145000, km_proxima: 155000, data_proxima: '2027-03', valor: '180.00', valor_mao_obra: '60.00', link_comprovante: 'https://drive.google.com/x' },
-        { id: 5, titulo: '=HYPERLINK("http://golpe")', data_servico: '2026-04-01', valor: '0', valor_mao_obra: '0' }
+        { id: 5, titulo: '=HYPERLINK("http://golpe")', data_servico: '2026-04-01', valor: '420', valor_mao_obra: '0' }
     ],
     abastecimentos: [{ id: 2, data_abastecimento: '2026-03-10', valor: '240.00', km: 145100, litros: '40.00', tanque_cheio: 1 }],
     pagamentosFixos: [{ id: 3, mes_ano: '2026-01', valor_pago: '150.00', data_pagamento: '2026-01-05', titulo: 'Seguro', link_pasta_drive: null }],
@@ -56,7 +56,7 @@ test('xlsx: datas, valores, KM e litros são números de verdade, com formato br
     assert.equal(manutencao.getCell(1).numFmt, 'dd/mm/yyyy');
     assert.equal(manutencao.getCell(4).value, 145000);
     assert.equal(manutencao.getCell(10).value, 240);
-    assert.equal(manutencao.getCell(10).numFmt, '"R$" #,##0.00');
+    assert.equal(manutencao.getCell(10).numFmt, '[$R$-416] #,##0.00');
     assert.equal(manutencao.getCell(11).value, '155000 km ou 03/2027');
     assert.equal(combustivel.getCell(5).value, 40);
     assert.equal(combustivel.getCell(6).value, 6);
@@ -73,20 +73,23 @@ test('xlsx: link vira hyperlink; texto do usuário que parece fórmula fica como
     assert.equal(golpe.type, ExcelJS.ValueType.String);
 });
 
-test('xlsx: linha de total com fórmula SUM e o valor já calculado', async () => {
+test('xlsx: linha de Total Geral com fórmula SUM e o valor já calculado', async () => {
     const ws = await abrir(await gerarExtratoXlsx(dados, { veiculo, hoje: '2026-12-29' }));
     const total = ws.getRow(LINHA_CABECALHO + 6);
 
-    assert.equal(total.getCell(1).value, 'Total');
+    assert.equal(total.getCell(1).value, 'Total Geral');
+    assert.equal(total.getCell(8).value.result, 600);
+    assert.equal(total.getCell(9).value.result, 60);
+    assert.equal(total.getCell(10).numFmt, '[$R$-416] #,##0.00');
     assert.equal(total.getCell(10).value.formula, `SUM(J${LINHA_CABECALHO + 1}:J${LINHA_CABECALHO + 5})`);
-    assert.equal(total.getCell(10).value.result, 1529.9);
+    assert.equal(total.getCell(10).value.result, 1949.9);
     assert.equal(total.getCell(10).font.bold, true);
 });
 
 test('xlsx: veículo sem nenhum registro gera planilha só com cabeçalho e total zero', async () => {
     const ws = await abrir(await gerarExtratoXlsx({}, { veiculo, hoje: '2026-12-29' }));
     assert.equal(ws.getCell('A2').value, 'Gerado pelo DiCar em 29/12/2026 · 0 lançamentos');
-    assert.equal(ws.getRow(LINHA_CABECALHO + 1).getCell(1).value, 'Total');
+    assert.equal(ws.getRow(LINHA_CABECALHO + 1).getCell(1).value, 'Total Geral');
     assert.equal(ws.getRow(LINHA_CABECALHO + 1).getCell(10).value, 0);
 });
 
@@ -108,4 +111,56 @@ test('xlsx: GET /extrato.xlsx devolve a planilha para download', async () => {
     assert.equal(bytes.subarray(0, 2).toString(), 'PK', 'arquivo .xlsx é um zip');
     const ws = await abrir(bytes);
     assert.equal(ws.getCell('A1').value, 'Extrato do VW Gol G3 1.0 (2004)');
+});
+
+// ==================== Estilo pedido ====================
+const argb = (cell) => cell.fill && cell.fill.fgColor && cell.fill.fgColor.argb;
+
+test('xlsx: cabeçalho azul-escuro #1E3A8A com texto branco em negrito', async () => {
+    const ws = await abrir(await gerarExtratoXlsx(dados, { veiculo, hoje: '2026-12-29' }));
+    for (let c = 1; c <= COLUNAS.length; c++) {
+        const cell = ws.getRow(LINHA_CABECALHO).getCell(c);
+        assert.equal(argb(cell), 'FF1E3A8A');
+        assert.equal(cell.font.color.argb, 'FFFFFFFF');
+        assert.equal(cell.font.bold, true);
+    }
+});
+
+test('xlsx: zebra suave (branco e #F8FAFC) e bordas finas #E2E8F0 em todas as células de dados', async () => {
+    const ws = await abrir(await gerarExtratoXlsx(dados, { veiculo, hoje: '2026-12-29' }));
+    for (let i = 1; i <= 5; i++) {
+        const esperado = i % 2 === 1 ? 'FFFFFFFF' : 'FFF8FAFC';
+        for (let c = 1; c <= COLUNAS.length; c++) {
+            const cell = ws.getRow(LINHA_CABECALHO + i).getCell(c);
+            assert.equal(argb(cell), esperado, `linha ${i}, coluna ${c}`);
+            for (const lado of ['top', 'left', 'bottom', 'right']) {
+                assert.equal(cell.border[lado].style, 'thin');
+                assert.equal(cell.border[lado].color.argb, 'FFE2E8F0');
+            }
+        }
+    }
+});
+
+test('xlsx: Total Geral em destaque (negrito, fundo próprio e linha superior marcada)', async () => {
+    const ws = await abrir(await gerarExtratoXlsx(dados, { veiculo, hoje: '2026-12-29' }));
+    const total = ws.getRow(LINHA_CABECALHO + 6);
+    for (let c = 1; c <= COLUNAS.length; c++) {
+        assert.equal(total.getCell(c).font.bold, true);
+        assert.equal(argb(total.getCell(c)), 'FFEFF6FF');
+        assert.equal(total.getCell(c).border.top.style, 'medium');
+    }
+});
+
+test('xlsx: largura das colunas cabe o maior texto (cabeçalho e dados), e o que passa do limite quebra linha', async () => {
+    const linkLongo = 'https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-pasta-de-notas-fiscais-do-carro';
+    const comLink = { ...dados, manutencoes: [{ ...dados.manutencoes[0], link_comprovante: linkLongo }] };
+    const ws = await abrir(await gerarExtratoXlsx(comLink, { veiculo, hoje: '2026-12-29' }));
+
+    COLUNAS.forEach((nome, i) => assert.ok(ws.getColumn(i + 1).width >= nome.length, `coluna "${nome}" mais estreita que o cabeçalho`));
+    assert.ok(ws.getColumn(3).width >= 'Seguro (ref. 01/2026)'.length);
+    assert.ok(ws.getColumn(10).width >= 'R$ 1.949,90'.length);
+    assert.equal(ws.getColumn(12).width, LARGURA_MAXIMA);
+    const linhaDoLink = [1, 2, 3, 4].map(i => ws.getRow(LINHA_CABECALHO + i)).find(r => r.getCell(12).value && r.getCell(12).value.hyperlink);
+    assert.equal(linhaDoLink.getCell(12).alignment.wrapText, true);
+    assert.ok(linhaDoLink.height > 15, 'a linha cresce para mostrar o link inteiro');
 });
