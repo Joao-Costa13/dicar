@@ -109,9 +109,10 @@
 </div>
 
 <script>
-// Verifica se voltou do redirecionamento do Google com token ou erro na URL
+// Verifica se voltou do redirecionamento do Google com token (no fragmento #) ou erro (na query)
 const urlParams = new URLSearchParams(window.location.search);
-const googleToken = urlParams.get('google_token');
+const hashParams = new URLSearchParams(window.location.hash.slice(1));
+const googleToken = hashParams.get('google_token');
 const erroGoogle = urlParams.get('erro_google');
 
 if (googleToken) {

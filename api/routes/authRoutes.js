@@ -30,6 +30,14 @@ function gerarToken(usuario) {
     return jwt.sign({ id: usuario.id, email: usuario.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
 }
 
+function lerCookie(req, nome) {
+    for (const parte of (req.headers.cookie || '').split(';')) {
+        const i = parte.indexOf('=');
+        if (i > -1 && parte.slice(0, i).trim() === nome) return parte.slice(i + 1).trim();
+    }
+    return null;
+}
+
 function gerarCodigo6Digitos() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
@@ -212,8 +220,15 @@ router.post('/google', async (req, res) => {
 // 4.1 Login com Google via Redirect (evita bloqueio de pop-up nos navegadores)
 router.post('/google-redirect', async (req, res) => {
     try {
+        // Proteção CSRF do Google: o g_csrf_token do cookie deve ser igual ao do corpo
+        const csrfBody = req.body.g_csrf_token;
+        if (!csrfBody || csrfBody !== lerCookie(req, 'g_csrf_token')) {
+            throw new Error('Token CSRF do Google ausente ou inválido.');
+        }
+
         const { token } = await autenticarComTokenGoogle(req.body.credential);
-        res.redirect(`/index.html?google_token=${token}`);
+        // Token no fragmento (#): não é enviado ao servidor, não aparece nos logs nem no Referer
+        res.redirect(`/index.html#google_token=${encodeURIComponent(token)}`);
     } catch (err) {
         console.error('Erro no redirect Google:', err);
         res.redirect('/index.html?erro_google=Falha%20ao%20entrar%20com%20Google');
