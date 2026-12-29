@@ -52,3 +52,13 @@ test('B3: todo formulário do app.html passa por aoEnviar() e não sobra alert()
     for (const id of forms) assert.ok(html.includes(`aoEnviar('${id}'`), `${id} sem aoEnviar()`);
     assert.doesNotMatch(html, /\balert\(/);
 });
+
+// ==================== B4: próxima parcela ====================
+const { proximaParcela } = require('../public/js/util.js');
+
+test('B4: próxima parcela é o maior número pago + 1, mesmo com buraco no meio', () => {
+    assert.equal(proximaParcela([]), 1);
+    assert.equal(proximaParcela([{ numero_parcela: 1 }, { numero_parcela: 2 }]), 3);
+    // Pagas 1, 2, 4 e 5 (a 3 foi apagada): contar daria 5, que já existe
+    assert.equal(proximaParcela([{ numero_parcela: 5 }, { numero_parcela: 4 }, { numero_parcela: 2 }, { numero_parcela: 1 }]), 6);
+});

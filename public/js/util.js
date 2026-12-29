@@ -28,6 +28,12 @@ function urlSegura(valor) {
     }
 }
 
+// Próximo número de parcela: maior número já pago + 1.
+// (Contar as parcelas pagas sugeria um número já usado quando uma do meio era apagada.)
+function proximaParcela(parcelas) {
+    return parcelas.reduce((maior, p) => Math.max(maior, Number(p.numero_parcela) || 0), 0) + 1;
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { dataLocalISO, esc, urlSegura };
+    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela };
 }

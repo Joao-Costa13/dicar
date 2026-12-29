@@ -643,14 +643,23 @@ async function deletarParcela(parcelaId) {
     carregarFinanciamento();
 }
 
+let financiamentoAtual = null;
+
+// Os valores sugeridos são calculados ao abrir o modal, com os dados mais recentes
+function abrirModalParcela() {
+    if (!financiamentoAtual) return;
+    document.getElementById('parc-num').value = proximaParcela(financiamentoAtual.parcelas);
+    document.getElementById('parc-valor').value = financiamentoAtual.veiculo.valor_parcela_base;
+    document.getElementById('parc-data').value = hoje();
+    abrirModal('modal-parcela');
+}
+
 async function carregarFinanciamento() {
     const fin = await api(`/api/veiculos/${veiculoAtivoId}/financiamento`);
+    financiamentoAtual = fin;
     const box = document.getElementById('box-financiamento');
     if (!fin.veiculo.financiado) { box.innerHTML = ''; return; }
     const pct = Math.min(100, (fin.totalPago / fin.veiculo.valor_total_financiado) * 100 || 0);
-    document.getElementById('parc-num').value = fin.parcelas.length + 1;
-    document.getElementById('parc-valor').value = fin.veiculo.valor_parcela_base;
-    document.getElementById('parc-data').value = hoje();
 
     const ultimasParcelas = fin.parcelas.slice(0, 3).map(p => `
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; margin-top:8px; border-top:1px solid var(--border); font-size:12.5px;">
@@ -666,7 +675,7 @@ async function carregarFinanciamento() {
         <div class="item-card col">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h4>Financiamento (${fin.parcelas.length}/${fin.veiculo.parcelas_totais} pagas)</h4>
-                <button class="btn btn-primary btn-sm" onclick="abrirModal('modal-parcela')">Pagar Parcela</button>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalParcela()">Pagar Parcela</button>
             </div>
             <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
             <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-sec);">
