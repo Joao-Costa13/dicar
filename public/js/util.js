@@ -77,6 +77,14 @@ function textoLembrete(l) {
     return partes.join(' · ');
 }
 
+// Topo "redondo" do eixo do gráfico: o menor 1, 2, 2,5 ou 5 × 10^n que cobre o maior valor (1.730 -> 2.000)
+function topoDoEixo(maximo) {
+    if (!(maximo > 0)) return 0;
+    const ordem = 10 ** Math.floor(Math.log10(maximo));
+    const passo = [1, 2, 2.5, 5, 10].find(p => p * ordem >= maximo);
+    return passo * ordem;
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela, contarPendencias, nomePrioridade, formatarKm, STATUS_LEMBRETE, textoLembrete };
+    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela, contarPendencias, nomePrioridade, formatarKm, STATUS_LEMBRETE, textoLembrete, topoDoEixo };
 }

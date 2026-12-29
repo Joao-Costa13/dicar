@@ -19,6 +19,12 @@
     --baixa-bg: #EFF6FF;
     --success: #047857;
     --success-bg: #ECFDF5;
+    /* Categorias do relatório: ordem fixa da paleta validada (CVD ΔE ≥ 9 entre vizinhas).
+       Aqua e amarelo ficam abaixo de 3:1 sobre o branco, por isso a legenda tem os valores escritos e há a tabela. */
+    --serie-combustivel: #2a78d6;
+    --serie-fixos: #eb6834;
+    --serie-manutencoes: #1baf7a;
+    --serie-parcelas: #eda100;
 }
 
 * {
@@ -287,7 +293,7 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    padding: 6px 14px;
+    padding: 6px 10px;
     border-radius: 16px;
     cursor: pointer;
     transition: 0.2s;
@@ -335,6 +341,47 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 .consumo-card small { display: block; font-size: 11.5px; color: var(--text-sec); font-weight: 600; margin-bottom: 4px; }
 .consumo-card strong { display: block; font-size: 16px; font-weight: 800; color: var(--text); }
 .consumo-card span { display: block; font-size: 11.5px; color: var(--text-sec); margin-top: 2px; }
+
+/* Relatório anual */
+.serie-combustivel { background: var(--serie-combustivel); }
+.serie-fixos { background: var(--serie-fixos); }
+.serie-manutencoes { background: var(--serie-manutencoes); }
+.serie-parcelas { background: var(--serie-parcelas); }
+.amostra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.relatorio-destaques { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+.relatorio-destaques small { display: block; font-size: 11.5px; color: var(--text-sec); font-weight: 600; margin-bottom: 4px; }
+.relatorio-destaques strong { display: block; font-size: 15px; font-weight: 800; }
+
+.categorias-lista { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.categoria-linha { display: grid; grid-template-columns: 7.5rem 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.categoria-nome { font-weight: 600; white-space: nowrap; }
+.categoria-barra { height: 10px; background: #F1F5F9; border-radius: 4px; overflow: hidden; }
+.categoria-barra span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.categoria-valor { font-weight: 700; text-align: right; white-space: nowrap; }
+.categoria-valor small { font-weight: 500; color: var(--text-sec); margin-left: 4px; }
+
+.grafico { position: relative; margin-top: 12px; padding-top: 18px; }
+.eixo-topo { position: absolute; top: 0; left: 0; font-size: 11px; color: var(--text-sec); }
+.colunas { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 170px; border-top: 1px dashed #E2E8F0; }
+.coluna { all: unset; display: flex; flex-direction: column; align-items: stretch; height: 100%; cursor: pointer; border-radius: 6px; }
+.coluna:hover .pilha, .coluna:focus-visible .pilha { background: #F1F5F9; }
+.coluna:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+/* Segmentos empilhados de baixo para cima, separados por 2px; só o de cima tem a ponta arredondada */
+.pilha { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; border-bottom: 1px solid #CBD5E1; border-radius: 4px 4px 0 0; }
+.segmento { display: block; flex: none; min-height: 2px; }
+.segmento:last-child { border-radius: 4px 4px 0 0; }
+.rotulo-mes { text-align: center; font-size: 11px; color: var(--text-sec); padding-top: 6px; }
+.dica-grafico { position: absolute; top: 0; transform: translate(-50%, -100%); background: var(--text); color: #fff; font-size: 12px; padding: 8px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; display: flex; flex-direction: column; gap: 3px; z-index: 5; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2); }
+.dica-grafico[hidden] { display: none; }
+
+.tabela-relatorio { margin-top: 14px; font-size: 13px; }
+.tabela-relatorio summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.tabela-rolagem { overflow-x: auto; margin-top: 10px; }
+.tabela-relatorio table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tabela-relatorio th, .tabela-relatorio td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.tabela-relatorio th:first-child { text-align: left; }
+.tabela-relatorio thead th { color: var(--text-sec); font-weight: 600; }
 
 /* Lista vazia com ação */
 .estado-vazio { text-align: center; padding: 22px 16px; margin-bottom: 12px; background: var(--surface); border: 1.5px dashed #DCE3EC; border-radius: 20px; }

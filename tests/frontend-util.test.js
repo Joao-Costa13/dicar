@@ -97,3 +97,14 @@ test('Fase 4: texto do lembrete por km e por mês', () => {
 test('Fase 4: todo status de lembrete da API tem selo', () => {
     for (const s of ['vencido', 'proximo', 'ok']) assert.ok(STATUS_LEMBRETE[s].texto && STATUS_LEMBRETE[s].classe);
 });
+
+// ==================== Fase 4: relatório ====================
+const { topoDoEixo } = require('../public/js/util.js');
+
+test('Fase 4: topo do eixo do gráfico é um valor redondo que cobre o maior mês', () => {
+    assert.equal(topoDoEixo(1730), 2000);
+    assert.equal(topoDoEixo(2100), 2500);
+    assert.equal(topoDoEixo(450), 500);
+    assert.equal(topoDoEixo(1000), 1000);
+    assert.equal(topoDoEixo(0), 0);
+});
