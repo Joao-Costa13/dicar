@@ -10,6 +10,15 @@ router.use(verificarToken);
 // Recursos filhos (pendência, pagamento etc.) ainda precisam filtrar por veiculo_id na query.
 router.param('veiculoId', exigirDonoVeiculo);
 
+// Diz se um UPDATE/DELETE encontrou o registro neste veículo (senão a rota responde 404).
+// Com 0 linhas afetadas conferimos se o registro existe: num UPDATE com os mesmos valores,
+// o servidor pode responder 0 mesmo com o registro lá. `tabela` é sempre uma constante do código.
+async function encontrou(result, tabela, id, veiculoId) {
+    if (result.affectedRows > 0) return true;
+    const [rows] = await db.query(`SELECT id FROM ${tabela} WHERE id = ? AND veiculo_id = ?`, [id, veiculoId]);
+    return rows.length > 0;
+}
+
 // ==================== SCHEMAS DE ENTRADA ====================
 // Limites seguem as colunas de db/schema.sql
 const schemaPendencia = {
@@ -66,10 +75,13 @@ router.post('/:veiculoId/pendencias', validar(schemaPendencia), async (req, res)
 
 router.put('/:veiculoId/pendencias/:pendenciaId', validar(schemaPendencia), async (req, res) => {
     const { titulo, prioridade } = req.dados;
-    await db.query(
+    const [result] = await db.query(
         'UPDATE pendencias SET titulo = ?, prioridade = ? WHERE id = ? AND veiculo_id = ?',
         [titulo, prioridade, req.params.pendenciaId, req.params.veiculoId]
     );
+    if (!(await encontrou(result, 'pendencias', req.params.pendenciaId, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Pendência não encontrada.' });
+    }
     res.json({ mensagem: 'Pendência atualizada!' });
 });
 
@@ -116,7 +128,10 @@ router.post('/:veiculoId/pendencias/:pendenciaId/concluir', async (req, res) => 
 });
 
 router.delete('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
-    await db.query('DELETE FROM pendencias WHERE id = ? AND veiculo_id = ?', [req.params.pendenciaId, req.params.veiculoId]);
+    const [result] = await db.query('DELETE FROM pendencias WHERE id = ? AND veiculo_id = ?', [req.params.pendenciaId, req.params.veiculoId]);
+    if (!(await encontrou(result, 'pendencias', req.params.pendenciaId, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Pendência não encontrada.' });
+    }
     res.json({ mensagem: 'Pendência removida.' });
 });
 
@@ -137,15 +152,21 @@ router.post('/:veiculoId/manutencoes', validar(schemaManutencao), async (req, re
 
 router.put('/:veiculoId/manutencoes/:manutencaoId', validar(schemaManutencao), async (req, res) => {
     const { titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = req.dados;
-    await db.query(
+    const [result] = await db.query(
         'UPDATE manutencoes SET titulo = ?, data_servico = ?, km_servico = ?, km_proxima = ?, data_proxima = ?, valor = ?, valor_mao_obra = ?, link_comprovante = ? WHERE id = ? AND veiculo_id = ?',
         [titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante, req.params.manutencaoId, req.params.veiculoId]
     );
+    if (!(await encontrou(result, 'manutencoes', req.params.manutencaoId, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Manutenção não encontrada.' });
+    }
     res.json({ mensagem: 'Manutenção atualizada!' });
 });
 
 router.delete('/:veiculoId/manutencoes/:manutencaoId', async (req, res) => {
-    await db.query('DELETE FROM manutencoes WHERE id = ? AND veiculo_id = ?', [req.params.manutencaoId, req.params.veiculoId]);
+    const [result] = await db.query('DELETE FROM manutencoes WHERE id = ? AND veiculo_id = ?', [req.params.manutencaoId, req.params.veiculoId]);
+    if (!(await encontrou(result, 'manutencoes', req.params.manutencaoId, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Manutenção não encontrada.' });
+    }
     res.json({ mensagem: 'Manutenção removida.' });
 });
 
@@ -181,15 +202,21 @@ router.post('/:veiculoId/fixos', validar(schemaFixo), async (req, res) => {
 
 router.put('/:veiculoId/fixos/:fixoId', validar(schemaFixo), async (req, res) => {
     const { titulo, valor_padrao, dia_vencimento, link_pasta_drive } = req.dados;
-    await db.query(
+    const [result] = await db.query(
         'UPDATE despesas_fixas SET titulo = ?, valor_padrao = ?, dia_vencimento = ?, link_pasta_drive = ? WHERE id = ? AND veiculo_id = ?',
         [titulo, valor_padrao, dia_vencimento, link_pasta_drive, req.params.fixoId, req.params.veiculoId]
     );
+    if (!(await encontrou(result, 'despesas_fixas', req.params.fixoId, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Despesa fixa não encontrada.' });
+    }
     res.json({ mensagem: 'Despesa fixa atualizada!' });
 });
 
 router.delete('/:veiculoId/fixos/:fixoId', async (req, res) => {
-    await db.query('DELETE FROM despesas_fixas WHERE id = ? AND veiculo_id = ?', [req.params.fixoId, req.params.veiculoId]);
+    const [result] = await db.query('DELETE FROM despesas_fixas WHERE id = ? AND veiculo_id = ?', [req.params.fixoId, req.params.veiculoId]);
+    if (!(await encontrou(result, 'despesas_fixas', req.params.fixoId, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Despesa fixa não encontrada.' });
+    }
     res.json({ mensagem: 'Despesa fixa removida.' });
 });
 
@@ -235,15 +262,21 @@ router.post('/:veiculoId/abastecimentos', validar(schemaAbastecimento), async (r
 
 router.put('/:veiculoId/abastecimentos/:id', validar(schemaAbastecimento), async (req, res) => {
     const { data_abastecimento, valor } = req.dados;
-    await db.query(
+    const [result] = await db.query(
         'UPDATE abastecimentos SET data_abastecimento = ?, valor = ? WHERE id = ? AND veiculo_id = ?',
         [data_abastecimento, valor, req.params.id, req.params.veiculoId]
     );
+    if (!(await encontrou(result, 'abastecimentos', req.params.id, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Abastecimento não encontrado.' });
+    }
     res.json({ mensagem: 'Abastecimento atualizado!' });
 });
 
 router.delete('/:veiculoId/abastecimentos/:id', async (req, res) => {
-    await db.query('DELETE FROM abastecimentos WHERE id = ? AND veiculo_id = ?', [req.params.id, req.params.veiculoId]);
+    const [result] = await db.query('DELETE FROM abastecimentos WHERE id = ? AND veiculo_id = ?', [req.params.id, req.params.veiculoId]);
+    if (!(await encontrou(result, 'abastecimentos', req.params.id, req.params.veiculoId))) {
+        return res.status(404).json({ erro: 'Abastecimento não encontrado.' });
+    }
     res.json({ mensagem: 'Abastecimento removido.' });
 });
 

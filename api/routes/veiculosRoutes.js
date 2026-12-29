@@ -53,10 +53,15 @@ router.post('/', validar(schemaVeiculo), async (req, res) => {
 router.put('/:id', validar(schemaVeiculo), async (req, res) => {
     const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
     try {
-        await db.query(
+        const [result] = await db.query(
             'UPDATE veiculos SET modelo = ?, ano = ?, financiado = ?, valor_total_financiado = ?, valor_parcela_base = ?, parcelas_totais = ? WHERE id = ? AND usuario_id = ?',
             [modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais, req.params.id, req.usuarioId]
         );
+        if (result.affectedRows === 0) {
+            // 0 linhas pode ser "mesmos valores": só é 404 se o veículo não for deste usuário
+            const [rows] = await db.query('SELECT id FROM veiculos WHERE id = ? AND usuario_id = ?', [req.params.id, req.usuarioId]);
+            if (rows.length === 0) return res.status(404).json({ erro: 'Veículo não encontrado.' });
+        }
         res.json({ mensagem: 'Veículo atualizado!' });
     } catch (err) {
         res.status(500).json({ erro: 'Erro ao atualizar veículo.' });
@@ -105,7 +110,8 @@ router.post('/:veiculoId/parcelas', validar(schemaParcela), async (req, res) => 
 
 router.delete('/:veiculoId/parcelas/:parcelaId', async (req, res) => {
     try {
-        await db.query('DELETE FROM parcelas_pagas WHERE id = ? AND veiculo_id = ?', [req.params.parcelaId, req.veiculo.id]);
+        const [result] = await db.query('DELETE FROM parcelas_pagas WHERE id = ? AND veiculo_id = ?', [req.params.parcelaId, req.veiculo.id]);
+        if (result.affectedRows === 0) return res.status(404).json({ erro: 'Parcela não encontrada.' });
         res.json({ mensagem: 'Parcela removida.' });
     } catch (err) {
         res.status(500).json({ erro: 'Erro ao remover parcela.' });
