@@ -35,3 +35,70 @@ test('ícones: nenhuma imagem referenciada pelas páginas passa de 100 KB', () =
         }
     }
 });
+
+// ==================== Acessibilidade ====================
+test('a11y: todo <label> aponta (for) para um campo que existe na página', () => {
+    for (const pagina of PAGINAS) {
+        const html = ler(pagina);
+        assert.doesNotMatch(html, /<label>/, `${pagina}: <label> sem for`);
+        for (const [, id] of html.matchAll(/<label for="([^"]+)"/g)) {
+            assert.ok(html.includes(`id="${id}"`), `${pagina}: label for="${id}" sem campo`);
+        }
+    }
+});
+
+test('a11y: nada clicável é <div>, botões só com ícone têm aria-label e ícones são decorativos', () => {
+    const html = ler('app.html');
+    assert.doesNotMatch(html, /<div[^>]*\sonclick=/);
+    for (const [botao] of html.matchAll(/<button class="(?:icon-btn|mini-icon-btn)[^>]*>/g)) {
+        assert.match(botao, /aria-label="[^"]+"/, botao);
+    }
+    for (const [svg] of html.matchAll(/<svg [^>]*>/g)) {
+        assert.match(svg, /aria-hidden="true"/, svg);
+    }
+});
+
+test('a11y: todo modal é um dialog com título ligado por aria-labelledby', () => {
+    const html = ler('app.html');
+    const modais = [...html.matchAll(/<div class="modal"([^>]*)>/g)].map(m => m[1]);
+    assert.ok(modais.length >= 9);
+    for (const attrs of modais) {
+        assert.match(attrs, /role="(dialog|alertdialog)"/);
+        assert.match(attrs, /aria-modal="true"/);
+        const titulo = attrs.match(/aria-(?:labelledby|describedby)="([^"]+)"/);
+        assert.ok(titulo && html.includes(`id="${titulo[1]}"`), `modal sem título: ${attrs}`);
+    }
+});
+
+test('a11y: cores de texto atingem contraste WCAG AA (4.5:1)', () => {
+    const css = ler('css/style.css');
+    const cor = (nome) => css.match(new RegExp(`--${nome}: *(#[0-9A-Fa-f]{6})`))[1];
+    const lum = (hex) => {
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contraste = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+    };
+    const pares = [
+        ['text-sec', 'bg'], ['text-sec', 'surface'], ['text', 'bg'],
+        ['alta', 'alta-bg'], ['media', 'media-bg'], ['baixa', 'baixa-bg'], ['success', 'success-bg'],
+        ['primary', 'primary-soft']
+    ];
+    for (const [texto, fundo] of pares) {
+        const c = contraste(cor(texto), cor(fundo));
+        assert.ok(c >= 4.5, `--${texto} sobre --${fundo}: ${c.toFixed(2)}:1`);
+    }
+});
+
+test('S7: a CSP das páginas libera o Google Fonts usado no style.css', () => {
+    const css = ler('css/style.css');
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../vercel.json'), 'utf8'));
+    const csp = config.headers[0].headers.find(h => h.key.startsWith('Content-Security-Policy')).value;
+    if (css.includes('fonts.googleapis.com')) {
+        assert.match(csp, /style-src [^;]*https:\/\/fonts\.googleapis\.com/);
+        assert.match(csp, /font-src [^;]*https:\/\/fonts\.gstatic\.com/);
+    }
+});

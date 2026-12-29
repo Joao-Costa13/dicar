@@ -8,16 +8,16 @@
     --primary-dark: #1E3A8A;
     --accent: #0284C7;
     --text: #0F172A;
-    --text-sec: #64748B;
+    --text-sec: #5B6A80; /* 5.2:1 sobre --bg (WCAG AA) */
     --border: #EEF2F6;
     --shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-    --alta: #DC2626;
+    --alta: #B91C1C;
     --alta-bg: #FEF2F2;
-    --media: #D97706;
+    --media: #B45309;
     --media-bg: #FFFBEB;
     --baixa: #2563EB;
     --baixa-bg: #EFF6FF;
-    --success: #059669;
+    --success: #047857;
     --success-bg: #ECFDF5;
 }
 
@@ -66,7 +66,12 @@ input, select {
     outline: none;
     transition: 0.2s;
 }
-input:focus, select:focus { border-color: var(--primary); background: #fff; }
+input:focus, select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18); }
+
+/* Foco visível para quem navega pelo teclado (o clique do mouse não mostra o contorno) */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.hero-card :focus-visible { outline-color: #fff; }
+.modal:focus { outline: none; }
 
 .btn {
     width: 100%;
@@ -174,6 +179,9 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; }
 /* Botões de Ação Rápida Estilo Pílula */
 .quick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
 .quick-pill {
+    font: inherit;
+    color: inherit;
+    width: 100%;
     background: var(--surface);
     border-radius: 18px;
     padding: 14px 8px;
@@ -330,4 +338,9 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; }
     .modal-backdrop { align-items: center; }
     .modal { border-radius: 26px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+
+/* Quem pediu menos movimento no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
 }

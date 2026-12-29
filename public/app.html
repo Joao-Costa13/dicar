@@ -19,19 +19,19 @@
         <div class="brand-texts">
             <small>Minha Garagem</small>
             <div class="car-select-wrap">
-                <select id="select-veiculo" onchange="trocarVeiculo(this.value)"></select>
+                <select id="select-veiculo" aria-label="Veículo selecionado" onchange="trocarVeiculo(this.value)"></select>
             </div>
         </div>
     </div>
     <div style="display:flex; gap:8px;">
-        <button class="icon-btn" title="Editar carro atual" onclick="editarVeiculoAtual()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <button class="icon-btn" title="Editar carro atual" aria-label="Editar carro atual" onclick="editarVeiculoAtual()">
+            <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="icon-btn" title="Adicionar carro" onclick="abrirModalVeiculo()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <button class="icon-btn" title="Adicionar carro" aria-label="Adicionar carro" onclick="abrirModalVeiculo()">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <button class="icon-btn" title="Sair" onclick="sair()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <button class="icon-btn" title="Sair" aria-label="Sair" onclick="sair()">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
     </div>
 </header>
@@ -51,22 +51,22 @@
         </div>
 
         <div class="quick-row">
-            <div class="quick-pill" onclick="abrirModalPendencia()">
-                <div class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <button type="button" class="quick-pill" onclick="abrirModalPendencia()">
+                <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
                 <span>Pendência</span>
-            </div>
-            <div class="quick-pill" onclick="abrirModalManutencao()">
-                <div class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+            </button>
+            <button type="button" class="quick-pill" onclick="abrirModalManutencao()">
+                <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
                 <span>Manutenção</span>
-            </div>
-            <div class="quick-pill" onclick="abrirModalAbastecimento()">
-                <div class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V9l-3-3"/><line x1="6" y1="8" x2="12" y2="8"/></svg></div>
+            </button>
+            <button type="button" class="quick-pill" onclick="abrirModalAbastecimento()">
+                <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V9l-3-3"/><line x1="6" y1="8" x2="12" y2="8"/></svg></div>
                 <span>Gasolina</span>
-            </div>
-            <div class="quick-pill" onclick="mudarAba('tab-custos', document.querySelectorAll('.nav-item')[3])">
-                <div class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+            </button>
+            <button type="button" class="quick-pill" onclick="mudarAba('tab-custos', document.querySelectorAll('.nav-item')[3])">
+                <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
                 <span>Custos</span>
-            </div>
+            </button>
         </div>
 
         <div class="section-header">
@@ -118,42 +118,42 @@
 </main>
 
 <!-- BARRA INFERIOR FLUTUANTE -->
-<nav class="bottom-nav">
-    <button class="nav-item active" onclick="mudarAba('tab-inicio', this)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+<nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-item active" aria-current="page" onclick="mudarAba('tab-inicio', this)">
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Início</span>
     </button>
     <button class="nav-item" onclick="mudarAba('tab-pendencias', this)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>Pendências</span>
     </button>
     <button class="nav-item" onclick="mudarAba('tab-historico', this)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Histórico</span>
     </button>
     <button class="nav-item" onclick="mudarAba('tab-custos', this)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>Custos</span>
     </button>
 </nav>
 
 <!-- MODAL: VEÍCULO (CRIAR / EDITAR) -->
 <div id="modal-veiculo" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-veiculo" tabindex="-1">
         <h3 id="titulo-modal-veiculo">Adicionar Veículo</h3>
         <form id="form-veiculo">
             <input type="hidden" id="v-id">
-            <div class="form-group"><label>Modelo (ex: VW Gol G3)</label><input type="text" id="v-modelo" required></div>
-            <div class="form-group"><label>Ano</label><input type="number" id="v-ano" required value="2004"></div>
+            <div class="form-group"><label for="v-modelo">Modelo (ex: VW Gol G3)</label><input type="text" id="v-modelo" required></div>
+            <div class="form-group"><label for="v-ano">Ano</label><input type="number" id="v-ano" required value="2004"></div>
             <label class="check-box-row">
                 <input type="checkbox" id="v-financiado" onchange="document.getElementById('campos-fin').classList.toggle('hidden')">
                 <span>Carro financiado ou parcelado?</span>
             </label>
             <div id="campos-fin" class="hidden">
-                <div class="form-group"><label>Valor Total Financiado (R$)</label><input type="number" step="0.01" id="v-total"></div>
+                <div class="form-group"><label for="v-total">Valor Total Financiado (R$)</label><input type="number" step="0.01" id="v-total"></div>
                 <div class="grid-2">
-                    <div class="form-group"><label>Parcela Base (R$)</label><input type="number" step="0.01" id="v-parcela"></div>
-                    <div class="form-group"><label>Qtd. Parcelas</label><input type="number" id="v-qtd"></div>
+                    <div class="form-group"><label for="v-parcela">Parcela Base (R$)</label><input type="number" step="0.01" id="v-parcela"></div>
+                    <div class="form-group"><label for="v-qtd">Qtd. Parcelas</label><input type="number" id="v-qtd"></div>
                 </div>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
@@ -169,12 +169,12 @@
 
 <!-- MODAL: PENDÊNCIA (CRIAR / EDITAR) -->
 <div id="modal-pendencia" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pendencia" tabindex="-1">
         <h3 id="titulo-modal-pendencia">Nova Pendência</h3>
         <form id="form-pendencia">
             <input type="hidden" id="p-id">
-            <div class="form-group"><label>O que precisa fazer?</label><input type="text" id="p-titulo" required placeholder="Ex: Revisar suspensão dianteira"></div>
-            <div class="form-group"><label>Prioridade</label>
+            <div class="form-group"><label for="p-titulo">O que precisa fazer?</label><input type="text" id="p-titulo" required placeholder="Ex: Revisar suspensão dianteira"></div>
+            <div class="form-group"><label for="p-prioridade">Prioridade</label>
                 <select id="p-prioridade">
                     <option value="ALTA">Alta (Segurança / Urgente)</option>
                     <option value="MEDIA" selected>Média (Preventiva)</option>
@@ -191,7 +191,7 @@
 
 <!-- MODAL: CONCLUIR PENDÊNCIA -->
 <div id="modal-concluir" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-concluir" tabindex="-1">
         <h3 id="titulo-concluir">Concluir Pendência</h3>
         <form id="form-concluir">
             <input type="hidden" id="conc-id">
@@ -201,27 +201,27 @@
             </label>
             <div id="conc-detalhes">
                 <div class="grid-2">
-                    <div class="form-group"><label>Data do Serviço</label><input type="date" id="conc-data"></div>
-                    <div class="form-group"><label>Valor Peça/Serviço (opcional)</label><input type="number" step="0.01" id="conc-valor" placeholder="0,00"></div>
+                    <div class="form-group"><label for="conc-data">Data do Serviço</label><input type="date" id="conc-data"></div>
+                    <div class="form-group"><label for="conc-valor">Valor Peça/Serviço (opcional)</label><input type="number" step="0.01" id="conc-valor" placeholder="0,00"></div>
                 </div>
                 <label class="check-box-row">
                     <input type="checkbox" id="conc-tem-mo" onchange="document.getElementById('conc-box-mo').classList.toggle('hidden')">
                     <span>Gastou com mão de obra?</span>
                 </label>
                 <div id="conc-box-mo" class="form-group hidden">
-                    <label>Valor da Mão de Obra (R$ - opcional)</label>
+                    <label for="conc-mo">Valor da Mão de Obra (R$ - opcional)</label>
                     <input type="number" step="0.01" id="conc-mo" placeholder="0,00">
                 </div>
-                <div class="form-group"><label>KM atual na troca (opcional)</label><input type="number" id="conc-km" placeholder="Ex: 145000"></div>
+                <div class="form-group"><label for="conc-km">KM atual na troca (opcional)</label><input type="number" id="conc-km" placeholder="Ex: 145000"></div>
                 <label class="check-box-row">
                     <input type="checkbox" id="conc-tem-prox" onchange="document.getElementById('conc-box-prox').classList.toggle('hidden')">
                     <span>Sabe quando será a próxima troca?</span>
                 </label>
                 <div id="conc-box-prox" class="grid-2 hidden">
-                    <div class="form-group"><label>Mês e Ano previsto</label><input type="month" id="conc-data-prox"></div>
-                    <div class="form-group"><label>Ou com quantos KM</label><input type="number" id="conc-km-prox" placeholder="Ex: 155000"></div>
+                    <div class="form-group"><label for="conc-data-prox">Mês e Ano previsto</label><input type="month" id="conc-data-prox"></div>
+                    <div class="form-group"><label for="conc-km-prox">Ou com quantos KM</label><input type="number" id="conc-km-prox" placeholder="Ex: 155000"></div>
                 </div>
-                <div class="form-group"><label>Link da Nota no Drive (opcional)</label><input type="url" id="conc-link" placeholder="https://drive.google.com/..."></div>
+                <div class="form-group"><label for="conc-link">Link da Nota no Drive (opcional)</label><input type="url" id="conc-link" placeholder="https://drive.google.com/..."></div>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
@@ -233,14 +233,14 @@
 
 <!-- MODAL: MANUTENÇÃO (CRIAR / EDITAR) -->
 <div id="modal-manutencao" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-manutencao" tabindex="-1">
         <h3 id="titulo-modal-manutencao">Registrar Manutenção</h3>
         <form id="form-manutencao">
             <input type="hidden" id="m-id">
-            <div class="form-group"><label>O que foi feito?</label><input type="text" id="m-titulo" required placeholder="Ex: Troca de óleo e filtro"></div>
+            <div class="form-group"><label for="m-titulo">O que foi feito?</label><input type="text" id="m-titulo" required placeholder="Ex: Troca de óleo e filtro"></div>
             <div class="grid-2">
-                <div class="form-group"><label>Data do Serviço</label><input type="date" id="m-data" required></div>
-                <div class="form-group"><label>Valor Pago (opcional)</label><input type="number" step="0.01" id="m-valor" placeholder="0,00"></div>
+                <div class="form-group"><label for="m-data">Data do Serviço</label><input type="date" id="m-data" required></div>
+                <div class="form-group"><label for="m-valor">Valor Pago (opcional)</label><input type="number" step="0.01" id="m-valor" placeholder="0,00"></div>
             </div>
 
             <label class="check-box-row">
@@ -248,22 +248,22 @@
                 <span>Gastou com mão de obra?</span>
             </label>
             <div id="m-box-mo" class="form-group hidden">
-                <label>Valor da Mão de Obra (R$ - opcional)</label>
+                <label for="m-mo">Valor da Mão de Obra (R$ - opcional)</label>
                 <input type="number" step="0.01" id="m-mo" placeholder="0,00">
             </div>
 
-            <div class="form-group"><label>KM atual da troca (opcional)</label><input type="number" id="m-km" placeholder="Ex: 145000"></div>
+            <div class="form-group"><label for="m-km">KM atual da troca (opcional)</label><input type="number" id="m-km" placeholder="Ex: 145000"></div>
 
             <label class="check-box-row">
                 <input type="checkbox" id="m-tem-prox" onchange="document.getElementById('m-box-prox').classList.toggle('hidden')">
                 <span>Sabe quando será a próxima troca?</span>
             </label>
             <div id="m-box-prox" class="grid-2 hidden">
-                <div class="form-group"><label>Mês e Ano previsto</label><input type="month" id="m-data-prox"></div>
-                <div class="form-group"><label>Ou com quantos KM</label><input type="number" id="m-km-prox" placeholder="Ex: 155000"></div>
+                <div class="form-group"><label for="m-data-prox">Mês e Ano previsto</label><input type="month" id="m-data-prox"></div>
+                <div class="form-group"><label for="m-km-prox">Ou com quantos KM</label><input type="number" id="m-km-prox" placeholder="Ex: 155000"></div>
             </div>
 
-            <div class="form-group"><label>Link Comprovante Drive (opcional)</label><input type="url" id="m-link" placeholder="https://drive.google.com/..."></div>
+            <div class="form-group"><label for="m-link">Link Comprovante Drive (opcional)</label><input type="url" id="m-link" placeholder="https://drive.google.com/..."></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
@@ -274,12 +274,12 @@
 
 <!-- MODAL: PAGAR PARCELA -->
 <div id="modal-parcela" class="modal-backdrop">
-    <div class="modal">
-        <h3>Registrar Parcela Paga</h3>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-parcela-titulo" tabindex="-1">
+        <h3 id="modal-parcela-titulo">Registrar Parcela Paga</h3>
         <form id="form-parcela">
-            <div class="form-group"><label>Número da Parcela</label><input type="number" id="parc-num" required></div>
-            <div class="form-group"><label>Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="parc-valor" required></div>
-            <div class="form-group"><label>Data do Pagamento</label><input type="date" id="parc-data" required></div>
+            <div class="form-group"><label for="parc-num">Número da Parcela</label><input type="number" id="parc-num" required></div>
+            <div class="form-group"><label for="parc-valor">Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="parc-valor" required></div>
+            <div class="form-group"><label for="parc-data">Data do Pagamento</label><input type="date" id="parc-data" required></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar</button>
@@ -290,16 +290,16 @@
 
 <!-- MODAL: DESPESA FIXA (CRIAR / EDITAR) -->
 <div id="modal-fixo" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-fixo" tabindex="-1">
         <h3 id="titulo-modal-fixo">Nova Despesa Fixa</h3>
         <form id="form-fixo">
             <input type="hidden" id="f-id">
-            <div class="form-group"><label>Descrição (ex: Seguro Auto)</label><input type="text" id="f-titulo" required></div>
+            <div class="form-group"><label for="f-titulo">Descrição (ex: Seguro Auto)</label><input type="text" id="f-titulo" required></div>
             <div class="grid-2">
-                <div class="form-group"><label>Valor Base (R$)</label><input type="number" step="0.01" id="f-valor" required></div>
-                <div class="form-group"><label>Dia Vencimento</label><input type="number" id="f-dia" value="10" required></div>
+                <div class="form-group"><label for="f-valor">Valor Base (R$)</label><input type="number" step="0.01" id="f-valor" required></div>
+                <div class="form-group"><label for="f-dia">Dia Vencimento</label><input type="number" id="f-dia" value="10" required></div>
             </div>
-            <div class="form-group"><label>Link da Pasta do Google Drive (opcional)</label><input type="url" id="f-link" placeholder="https://drive.google.com/drive/folders/..."></div>
+            <div class="form-group"><label for="f-link">Link da Pasta do Google Drive (opcional)</label><input type="url" id="f-link" placeholder="https://drive.google.com/drive/folders/..."></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
@@ -310,13 +310,13 @@
 
 <!-- MODAL: PAGAR DESPESA FIXA (SEM POP-UP NATIVO, COM BOTÃO PARA PASTA DO DRIVE) -->
 <div id="modal-pagar-fixo" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-pagar-fixo" tabindex="-1">
         <h3 id="titulo-pagar-fixo">Confirmar Pagamento</h3>
         <form id="form-pagar-fixo">
             <input type="hidden" id="pf-id">
             <div class="grid-2">
-                <div class="form-group"><label>Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="pf-valor" required></div>
-                <div class="form-group"><label>Data do Pagamento</label><input type="date" id="pf-data" required></div>
+                <div class="form-group"><label for="pf-valor">Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="pf-valor" required></div>
+                <div class="form-group"><label for="pf-data">Data do Pagamento</label><input type="date" id="pf-data" required></div>
             </div>
 
             <div id="pf-box-drive" class="hidden" style="background:var(--primary-soft); padding:14px; border-radius:16px; margin-bottom:16px;">
@@ -336,12 +336,12 @@
 
 <!-- MODAL: ABASTECIMENTO (CRIAR / EDITAR) -->
 <div id="modal-abastecimento" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-abast" tabindex="-1">
         <h3 id="titulo-modal-abast">Registrar Abastecimento</h3>
         <form id="form-abastecimento">
             <input type="hidden" id="a-id">
-            <div class="form-group"><label>Data</label><input type="date" id="a-data" required></div>
-            <div class="form-group"><label>Valor Abastecido (R$)</label><input type="number" step="0.01" id="a-valor" required></div>
+            <div class="form-group"><label for="a-data">Data</label><input type="date" id="a-data" required></div>
+            <div class="form-group"><label for="a-valor">Valor Abastecido (R$)</label><input type="number" step="0.01" id="a-valor" required></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
@@ -352,9 +352,9 @@
 
 <!-- Caixa de mensagem (erros e avisos) -->
 <div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
-    <div class="modal" style="border-radius:24px; max-width:360px; text-align:center;">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-describedby="msg-texto" tabindex="-1" style="border-radius:24px; max-width:360px; text-align:center;">
         <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('msg-modal').classList.remove('open')">OK</button>
+        <button type="button" class="btn btn-primary" onclick="fecharAviso()">OK</button>
     </div>
 </div>
 
@@ -383,8 +383,8 @@ function linkExterno(url, texto) {
     return seguro ? `<a href="${esc(seguro)}" target="_blank" rel="noopener noreferrer" class="link-btn">${texto}</a>` : '';
 }
 
-const svgEdit = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
-const svgDel = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+const svgEdit = `<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+const svgDel = `<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
 async function api(url, method = 'GET', body = null) {
     const opts = { method, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } };
@@ -410,6 +410,7 @@ async function api(url, method = 'GET', body = null) {
 function mostrarAviso(texto) {
     document.getElementById('msg-texto').innerText = texto;
     document.getElementById('msg-modal').classList.add('open');
+    document.querySelector('#msg-modal button').focus();
 }
 
 // Qualquer erro não tratado (carregar listas, excluir etc.) aparece para o usuário em vez de sumir no console
@@ -438,14 +439,40 @@ function aoEnviar(formId, acao) {
 }
 
 function sair() { localStorage.clear(); window.location.href = '/index.html'; }
-function abrirModal(id) { document.getElementById(id).classList.add('open'); }
-function fecharModais() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+// Ao abrir, o foco vai para o próprio modal (e não para o primeiro campo, para não abrir o
+// teclado do celular sozinho); ao fechar, volta para o botão que abriu o modal.
+let focoAntesDoModal = null;
+function abrirModal(id) {
+    if (!document.querySelector('.modal-backdrop.open')) focoAntesDoModal = document.activeElement;
+    const fundo = document.getElementById(id);
+    fundo.classList.add('open');
+    fundo.querySelector('.modal').focus();
+}
+function fecharModais() {
+    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    if (focoAntesDoModal && document.contains(focoAntesDoModal)) focoAntesDoModal.focus();
+    focoAntesDoModal = null;
+}
+function fecharAviso() {
+    document.getElementById('msg-modal').classList.remove('open');
+}
+// Esc ou clique no fundo escuro: fecha só a caixa de aviso se ela estiver por cima; senão, o modal
+function fecharModalDoTopo() {
+    if (document.getElementById('msg-modal').classList.contains('open')) fecharAviso();
+    else fecharModais();
+}
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.modal-backdrop.open')) fecharModalDoTopo();
+});
+document.querySelectorAll('.modal-backdrop').forEach(fundo => {
+    fundo.addEventListener('click', (e) => { if (e.target === fundo) fecharModalDoTopo(); });
+});
 
 function mudarAba(abaId, btn) {
     document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
     document.getElementById(abaId).classList.add('active');
-    if (btn) btn.classList.add('active');
+    if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
 }
 
 function moeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
@@ -542,8 +569,8 @@ async function carregarPendencias() {
             <div class="item-right">
                 <button class="btn btn-primary btn-sm" onclick="abrirConcluir(${p.id})">OK</button>
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalPendencia(${p.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" onclick="deletarPendencia(${p.id})">${svgDel}</button>
+                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalPendencia(${p.id})">${svgEdit}</button>
+                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarPendencia(${p.id})">${svgDel}</button>
                 </div>
             </div>
         </div>
@@ -628,8 +655,8 @@ async function carregarManutencoes() {
             <div class="item-right">
                 ${total > 0 ? `<div class="price-tag">${moeda(total)}${Number(m.valor_mao_obra) > 0 ? `<span class="price-sub">M.O: ${moeda(m.valor_mao_obra)}</span>` : ''}</div>` : ''}
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalManutencao(${m.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" onclick="deletarManutencao(${m.id})">${svgDel}</button>
+                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalManutencao(${m.id})">${svgEdit}</button>
+                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarManutencao(${m.id})">${svgDel}</button>
                 </div>
             </div>
         </div>`;
@@ -668,7 +695,7 @@ async function carregarFinanciamento() {
             <span>Parcela <strong>#${p.numero_parcela}</strong> • ${new Date(p.data_pagamento).toLocaleDateString('pt-BR', {timeZone:'UTC'})}</span>
             <div style="display:flex; align-items:center; gap:8px;">
                 <strong>${moeda(p.valor_pago)}</strong>
-                <button class="mini-icon-btn del" title="Excluir parcela" onclick="deletarParcela(${p.id})">${svgDel}</button>
+                <button class="mini-icon-btn del" title="Excluir parcela" aria-label="Excluir parcela" onclick="deletarParcela(${p.id})">${svgDel}</button>
             </div>
         </div>
     `).join('');
@@ -769,8 +796,8 @@ async function carregarCustos() {
                     ? `<button class="btn btn-primary btn-sm" onclick="abrirModalPagarFixo(${f.id})">Pagar</button>`
                     : `<button class="btn btn-outline btn-sm" onclick="desfazerPagamentoFixo(${f.pagamento_id})">Desfazer</button>`}
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalFixo(${f.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" onclick="deletarFixo(${f.id})">${svgDel}</button>
+                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalFixo(${f.id})">${svgEdit}</button>
+                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarFixo(${f.id})">${svgDel}</button>
                 </div>
             </div>
         </div>`;
@@ -789,8 +816,8 @@ async function carregarCustos() {
             <div class="item-right">
                 <div class="price-tag">${moeda(a.valor)}</div>
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalAbastecimento(${a.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" onclick="deletarAbastecimento(${a.id})">${svgDel}</button>
+                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalAbastecimento(${a.id})">${svgEdit}</button>
+                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarAbastecimento(${a.id})">${svgDel}</button>
                 </div>
             </div>
         </div>`).join('') || '<p style="color:var(--text-sec); font-size:13.5px;">Sem abastecimentos neste mês.</p>';
