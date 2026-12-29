@@ -47,6 +47,15 @@ function senhaForte(senha) {
     return regex.test(senha);
 }
 
+function escaparHtml(texto) {
+    return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 async function enviarEmailCodigo(email, nome, codigo, assunto) {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
         console.log(`[MODO DEV - E-MAIL] Para: ${email} | Código: ${codigo}`);
@@ -59,7 +68,7 @@ async function enviarEmailCodigo(email, nome, codigo, assunto) {
         html: `
             <div style="font-family:sans-serif; max-width:480px; margin:0 auto; padding:24px; border:1px solid #e2e8f0; border-radius:16px;">
                 <h2 style="color:#1D4ED8; margin-bottom:8px;">DiCar</h2>
-                <p>Olá, <strong>${nome}</strong>!</p>
+                <p>Olá, <strong>${escaparHtml(nome)}</strong>!</p>
                 <p>Use o código abaixo para confirmar sua solicitação:</p>
                 <div style="background:#EFF6FF; color:#1E3A8A; font-size:28px; font-weight:bold; letter-spacing:6px; text-align:center; padding:16px; border-radius:12px; margin:20px 0;">
                     ${codigo}
@@ -72,9 +81,13 @@ async function enviarEmailCodigo(email, nome, codigo, assunto) {
 
 // 1. Cadastro tradicional (envia código)
 router.post('/cadastro', limiterAuth, async (req, res) => {
-    const { nome, email, senha } = req.body;
+    const { email, senha } = req.body;
+    const nome = typeof req.body.nome === 'string' ? req.body.nome.trim() : '';
     if (!nome || !email) {
         return res.status(400).json({ erro: 'Preencha nome e e-mail.' });
+    }
+    if (nome.length > 100) {
+        return res.status(400).json({ erro: 'O nome deve ter no máximo 100 caracteres.' });
     }
     if (!senha || !senhaForte(senha)) {
         return res.status(400).json({
