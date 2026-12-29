@@ -148,16 +148,33 @@ router.delete('/:veiculoId/fixos/:fixoId', async (req, res) => {
 router.post('/:veiculoId/fixos/:fixoId/pagar', async (req, res) => {
     if (!(await validarDonoVeiculo(req.params.veiculoId, req.usuarioId))) return res.status(403).json({ erro: 'Acesso negado.' });
     const { mes_ano, valor_pago, data_pagamento } = req.body;
-    await db.query(
-        'INSERT INTO pagamentos_fixos (despesa_fixa_id, mes_ano, valor_pago, data_pagamento) VALUES (?, ?, ?, ?)',
-        [req.params.fixoId, mes_ano, valor_pago, data_pagamento]
-    );
+
+    // A despesa fixa precisa pertencer ao veículo validado acima
+    const [fixos] = await db.query('SELECT id FROM despesas_fixas WHERE id = ? AND veiculo_id = ?', [req.params.fixoId, req.params.veiculoId]);
+    if (fixos.length === 0) return res.status(404).json({ erro: 'Despesa fixa não encontrada.' });
+
+    try {
+        await db.query(
+            'INSERT INTO pagamentos_fixos (despesa_fixa_id, mes_ano, valor_pago, data_pagamento) VALUES (?, ?, ?, ?)',
+            [req.params.fixoId, mes_ano, valor_pago, data_pagamento]
+        );
+    } catch (err) {
+        if (err.code === 'ER_DUP_ENTRY') return res.status(400).json({ erro: 'Esta despesa já foi paga neste mês.' });
+        throw err;
+    }
     res.status(201).json({ mensagem: 'Pagamento registrado!' });
 });
 
 router.delete('/:veiculoId/pagamentos-fixos/:pagamentoId', async (req, res) => {
     if (!(await validarDonoVeiculo(req.params.veiculoId, req.usuarioId))) return res.status(403).json({ erro: 'Acesso negado.' });
-    await db.query('DELETE FROM pagamentos_fixos WHERE id = ?', [req.params.pagamentoId]);
+    // O pagamento só é removido se a despesa fixa dele for do veículo validado acima
+    const [result] = await db.query(
+        `DELETE pf FROM pagamentos_fixos pf
+         JOIN despesas_fixas df ON df.id = pf.despesa_fixa_id
+         WHERE pf.id = ? AND df.veiculo_id = ?`,
+        [req.params.pagamentoId, req.params.veiculoId]
+    );
+    if (result.affectedRows === 0) return res.status(404).json({ erro: 'Pagamento não encontrado.' });
     res.json({ mensagem: 'Pagamento desfeito.' });
 });
 
