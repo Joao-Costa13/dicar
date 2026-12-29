@@ -3,3 +3,6 @@ node_modules
 .agents/
 .claude/
 skills-lock.json
+
+# Diagnostico com vulnerabilidades ainda abertas: fora do repositorio publico ate o fim da Fase 2
+DIAGNOSTICO_DICAR.md
