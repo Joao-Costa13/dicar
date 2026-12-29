@@ -2,8 +2,8 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA, ESPACO_FILTRO } = require('../api/extratoXlsx');
-const { gerarExtratoCsv, COLUNAS } = require('../api/extrato');
+const { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA, ESPACO_FILTRO } = require('../server/extratoXlsx');
+const { gerarExtratoCsv, COLUNAS } = require('../server/extrato');
 const { db, iniciar, parar, tokenDe, base } = require('./helpers');
 
 before(iniciar);

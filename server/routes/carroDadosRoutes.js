@@ -146,7 +146,7 @@ router.delete('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
 });
 
 // ==================== RELATÓRIO ANUAL ====================
-// Gastos do ano por mês e por categoria (ver api/relatorio.js). Mesmas regras do resumo do mês:
+// Gastos do ano por mês e por categoria (ver server/relatorio.js). Mesmas regras do resumo do mês:
 // fixos pelo mês de referência do pagamento; o resto pela data em que aconteceu.
 router.get('/:veiculoId/relatorio/:ano', async (req, res) => {
     const { veiculoId } = req.params;
@@ -182,7 +182,7 @@ router.get('/:veiculoId/relatorio/:ano', async (req, res) => {
 });
 
 // ==================== EXTRATO (CSV e Excel) ====================
-// Todo o histórico do veículo, nos dois formatos, com as mesmas linhas (ver api/extrato.js)
+// Todo o histórico do veículo, nos dois formatos, com as mesmas linhas (ver server/extrato.js)
 async function buscarDadosExtrato(req) {
     const { veiculoId } = req.params;
     const [[manutencoes], [abastecimentos], [pagamentosFixos], [parcelas]] = await Promise.all([
@@ -219,7 +219,7 @@ router.get('/:veiculoId/extrato.xlsx', async (req, res) => {
 });
 
 // ==================== LEMBRETES ====================
-// Próximas manutenções a partir de km_proxima / data_proxima (ver api/lembretes.js)
+// Próximas manutenções a partir de km_proxima / data_proxima (ver server/lembretes.js)
 router.get('/:veiculoId/lembretes', async (req, res) => {
     const [manutencoes] = await db.query(
         'SELECT id, titulo, data_servico, km_proxima, data_proxima FROM manutencoes WHERE veiculo_id = ?',
@@ -385,7 +385,7 @@ router.post('/:veiculoId/abastecimentos', validar(schemaAbastecimento), async (r
     res.status(201).json({ mensagem: 'Abastecimento salvo!' });
 });
 
-// Consumo médio (km/l) e custo por km, de tanque cheio a tanque cheio (ver api/consumo.js)
+// Consumo médio (km/l) e custo por km, de tanque cheio a tanque cheio (ver server/consumo.js)
 router.get('/:veiculoId/consumo', async (req, res) => {
     const [abastecimentos] = await db.query(
         'SELECT id, data_abastecimento, valor, km, litros, tanque_cheio FROM abastecimentos WHERE veiculo_id = ? AND km IS NOT NULL ORDER BY km',

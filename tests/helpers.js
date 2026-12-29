@@ -60,7 +60,7 @@ const db = {
         };
     }
 };
-const dbPath = require.resolve('../api/config/db.js');
+const dbPath = require.resolve('../server/config/db.js');
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: db };
 
 // ---------- Google simulado ----------

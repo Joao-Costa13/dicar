@@ -1,7 +1,7 @@
 // Fase 4: consumo km/l (tanque cheio a tanque cheio) e abastecimentos com km/litros.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { calcularConsumo } = require('../api/consumo');
+const { calcularConsumo } = require('../server/consumo');
 const { db, iniciar, parar, chamar, tokenDe } = require('./helpers');
 
 before(iniciar);

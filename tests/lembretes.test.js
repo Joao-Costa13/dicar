@@ -1,7 +1,7 @@
 // Fase 4: lembretes de manutenção (km_proxima / data_proxima).
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { calcularLembretes } = require('../api/lembretes');
+const { calcularLembretes } = require('../server/lembretes');
 const { db, iniciar, parar, chamar, tokenDe } = require('./helpers');
 
 before(iniciar);

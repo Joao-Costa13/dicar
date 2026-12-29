@@ -2,7 +2,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { db, iniciar, parar, chamar, tokenDe } = require('./helpers');
-const { r, aplicar, ErroValidacao } = require('../api/validacao');
+const { r, aplicar, ErroValidacao } = require('../server/validacao');
 
 before(iniciar);
 after(parar);

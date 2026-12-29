@@ -1,8 +1,8 @@
 // Fase 4 (parte 2): relatório anual por categoria e extrato CSV completo.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { montarRelatorio } = require('../api/relatorio');
-const { gerarExtratoCsv, COLUNAS } = require('../api/extrato');
+const { montarRelatorio } = require('../server/relatorio');
+const { gerarExtratoCsv, COLUNAS } = require('../server/extrato');
 const { db, iniciar, parar, chamar, tokenDe } = require('./helpers');
 
 before(iniciar);

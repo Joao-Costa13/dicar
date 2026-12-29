@@ -1,6 +1,6 @@
 // Extrato completo do veículo: todas as manutenções, abastecimentos, despesas fixas pagas e
 // parcelas pagas, em ordem de data. montarLinhasExtrato() monta as linhas com valores tipados;
-// o CSV (aqui) e o .xlsx (api/extratoXlsx.js) só mudam a forma de escrever.
+// o CSV (aqui) e o .xlsx (server/extratoXlsx.js) só mudam a forma de escrever.
 
 const COLUNAS = [
     'Data', 'Tipo', 'Descrição', 'KM', 'Litros', 'Preço/L (R$)', 'Tanque Cheio',

@@ -1,4 +1,4 @@
-// Extrato completo em .xlsx (Excel 2007+), com as mesmas 12 colunas e linhas do CSV (api/extrato.js).
+// Extrato completo em .xlsx (Excel 2007+), com as mesmas 12 colunas e linhas do CSV (server/extrato.js).
 // Visual limpo: cabeçalho azul-escuro com texto branco, zebra suave, fios cinza-claro,
 // valores com tipo de verdade (data, moeda, número) e linha de Total Geral no final.
 const ExcelJS = require('exceljs');
