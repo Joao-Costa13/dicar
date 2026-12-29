@@ -157,9 +157,18 @@ async function autenticarComTokenGoogle(credential) {
         audience: process.env.GOOGLE_CLIENT_ID
     });
     const payload = ticket.getPayload();
-    const { sub: googleId, email, name } = payload;
+    const { sub: googleId, email, name, email_verified } = payload;
 
-    let [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [email]);
+    // Só vincula por e-mail se o Google garantir que o e-mail pertence a quem está logando
+    if (!email_verified) {
+        throw new Error('E-mail da conta Google não verificado.');
+    }
+
+    // Busca primeiro pelo google_id (identificador estável) e só depois pelo e-mail
+    let [rows] = await db.query('SELECT * FROM usuarios WHERE google_id = ?', [googleId]);
+    if (rows.length === 0) {
+        [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [email]);
+    }
     let usuario;
 
     if (rows.length === 0) {
@@ -170,8 +179,19 @@ async function autenticarComTokenGoogle(credential) {
         usuario = { id: result.insertId, nome: name, email };
     } else {
         usuario = rows[0];
-        if (!usuario.google_id) {
-            await db.query('UPDATE usuarios SET google_id = ?, verificado = TRUE WHERE id = ?', [googleId, usuario.id]);
+        if (usuario.google_id && usuario.google_id !== googleId) {
+            throw new Error('E-mail já vinculado a outra conta Google.');
+        }
+        if (!usuario.verificado) {
+            // Cadastro nunca confirmado: a senha pode ter sido definida por outra pessoa
+            // que só conhecia o e-mail. O dono real provou a posse via Google, então
+            // descartamos a senha e o código pendentes.
+            await db.query(
+                'UPDATE usuarios SET google_id = ?, verificado = TRUE, senha_hash = NULL, codigo_verificacao = NULL, codigo_expira_em = NULL WHERE id = ?',
+                [googleId, usuario.id]
+            );
+        } else if (!usuario.google_id) {
+            await db.query('UPDATE usuarios SET google_id = ? WHERE id = ?', [googleId, usuario.id]);
         }
     }
 
