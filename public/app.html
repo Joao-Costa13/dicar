@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#1D4ED8">
     <link rel="manifest" href="/manifest.json">
     <link rel="stylesheet" href="/css/style.css">
-    <script src="/js/util.js"></script>
+    <script type="module" src="/js/app.js"></script>
 </head>
 <body>
 
@@ -19,18 +19,18 @@
         <div class="brand-texts">
             <small>Minha Garagem</small>
             <div class="car-select-wrap">
-                <select id="select-veiculo" aria-label="Veículo selecionado" onchange="trocarVeiculo(this.value)"></select>
+                <select id="select-veiculo" aria-label="Veículo selecionado" data-ao-mudar="trocarVeiculo"></select>
             </div>
         </div>
     </div>
     <div style="display:flex; gap:8px;">
-        <button class="icon-btn" data-precisa-veiculo title="Editar carro atual" aria-label="Editar carro atual" onclick="editarVeiculoAtual()">
+        <button class="icon-btn" data-precisa-veiculo title="Editar carro atual" aria-label="Editar carro atual" data-acao="editarVeiculoAtual">
             <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="icon-btn" title="Adicionar carro" aria-label="Adicionar carro" onclick="abrirModalVeiculo()">
+        <button class="icon-btn" title="Adicionar carro" aria-label="Adicionar carro" data-acao="abrirModalVeiculo">
             <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <button class="icon-btn" title="Sair" aria-label="Sair" onclick="sair()">
+        <button class="icon-btn" title="Sair" aria-label="Sair" data-acao="sair">
             <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
     </div>
@@ -42,7 +42,7 @@
         <img src="/img/icon-192.png" alt="" width="72" height="72">
         <h2 id="sem-veiculo-titulo">Boas-vindas ao DiCar!</h2>
         <p>Cadastre seu carro para começar a registrar pendências, manutenções e gastos.</p>
-        <button type="button" class="btn btn-primary" onclick="abrirModalVeiculo()">Cadastrar meu carro</button>
+        <button type="button" class="btn btn-primary" data-acao="abrirModalVeiculo">Cadastrar meu carro</button>
     </section>
 
     <!-- ABA 1: INÍCIO -->
@@ -60,19 +60,19 @@
         </div>
 
         <div class="quick-row">
-            <button type="button" class="quick-pill" onclick="abrirModalPendencia()">
+            <button type="button" class="quick-pill" data-acao="abrirModalPendencia">
                 <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
                 <span>Pendência</span>
             </button>
-            <button type="button" class="quick-pill" onclick="abrirModalManutencao()">
+            <button type="button" class="quick-pill" data-acao="abrirModalManutencao">
                 <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
                 <span>Manutenção</span>
             </button>
-            <button type="button" class="quick-pill" onclick="abrirModalAbastecimento()">
+            <button type="button" class="quick-pill" data-acao="abrirModalAbastecimento">
                 <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V9l-3-3"/><line x1="6" y1="8" x2="12" y2="8"/></svg></div>
                 <span>Gasolina</span>
             </button>
-            <button type="button" class="quick-pill" onclick="mudarAba('tab-custos', document.querySelectorAll('.nav-item')[3])">
+            <button type="button" class="quick-pill" data-acao="mudarAba" data-aba="tab-custos">
                 <div class="quick-icon"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
                 <span>Custos</span>
             </button>
@@ -80,7 +80,7 @@
 
         <div class="section-header">
             <h3>Próximas Manutenções</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalKm()" aria-label="Atualizar quilometragem do carro">
+            <button type="button" class="btn btn-outline btn-sm" data-acao="abrirModalKm" aria-label="Atualizar quilometragem do carro">
                 <span id="km-atual-texto">KM não informado</span> · Atualizar
             </button>
         </div>
@@ -88,7 +88,7 @@
 
         <div class="section-header">
             <h3>Últimas Manutenções</h3>
-            <button class="link-btn" onclick="mudarAba('tab-historico', document.querySelectorAll('.nav-item')[2])">Ver todas</button>
+            <button class="link-btn" data-acao="mudarAba" data-aba="tab-historico">Ver todas</button>
         </div>
         <div id="lista-ultimas-manutencoes"></div>
     </section>
@@ -97,7 +97,7 @@
     <section id="tab-pendencias" class="tab-view">
         <div class="section-header">
             <h3>O que falta fazer</h3>
-            <button class="btn btn-primary btn-sm" onclick="abrirModalPendencia()">+ Nova</button>
+            <button class="btn btn-primary btn-sm" data-acao="abrirModalPendencia">+ Nova</button>
         </div>
         <div id="lista-pendencias"></div>
     </section>
@@ -106,7 +106,7 @@
     <section id="tab-historico" class="tab-view">
         <div class="section-header">
             <h3>Histórico de Serviços</h3>
-            <button class="btn btn-primary btn-sm" onclick="abrirModalManutencao()">+ Registrar</button>
+            <button class="btn btn-primary btn-sm" data-acao="abrirModalManutencao">+ Registrar</button>
         </div>
         <div id="lista-historico"></div>
     </section>
@@ -117,18 +117,18 @@
 
         <div class="section-header">
             <h3>Controle Mensal</h3>
-            <input type="month" id="filtro-mes" style="width:auto; padding:8px 12px;" onchange="carregarCustos()">
+            <input type="month" id="filtro-mes" style="width:auto; padding:8px 12px;" data-ao-mudar="carregarCustos">
         </div>
 
         <div class="section-header" style="margin-top:14px;">
             <h3 style="font-size:14px; color:var(--text-sec);">Despesas Fixas (Seguro, etc.)</h3>
-            <button class="btn btn-outline btn-sm" onclick="abrirModalFixo()">+ Fixo</button>
+            <button class="btn btn-outline btn-sm" data-acao="abrirModalFixo">+ Fixo</button>
         </div>
         <div id="lista-fixos"></div>
 
         <div class="section-header" style="margin-top:18px;">
             <h3 style="font-size:14px; color:var(--text-sec);">Combustível (<span id="total-gasolina" style="color:var(--text);">R$ 0,00</span>)</h3>
-            <button class="btn btn-outline btn-sm" onclick="abrirModalAbastecimento()">+ Abastecer</button>
+            <button class="btn btn-outline btn-sm" data-acao="abrirModalAbastecimento">+ Abastecer</button>
         </div>
         <div id="box-consumo"></div>
         <div id="lista-abastecimentos"></div>
@@ -138,7 +138,7 @@
     <section id="tab-relatorio" class="tab-view">
         <div class="section-header">
             <h3>Relatório anual</h3>
-            <select id="filtro-ano" aria-label="Ano do relatório" style="width:auto; padding:8px 12px;" onchange="carregarRelatorio()"></select>
+            <select id="filtro-ano" aria-label="Ano do relatório" style="width:auto; padding:8px 12px;" data-ao-mudar="carregarRelatorio"></select>
         </div>
         <div id="box-relatorio"></div>
 
@@ -148,8 +148,8 @@
         <div class="item-card col">
             <p class="item-meta" style="margin-bottom:12px;">Todo o histórico do carro (manutenções, combustível, despesas fixas e parcelas pagas) numa planilha. O Excel vem formatado, com totais e filtros; o CSV abre em qualquer programa.</p>
             <div class="botoes-extrato">
-                <button type="button" class="btn btn-primary" data-formato="xlsx" onclick="baixarExtrato('xlsx')">Baixar Excel (.xlsx)</button>
-                <button type="button" class="btn btn-outline" data-formato="csv" onclick="baixarExtrato('csv')">Baixar CSV</button>
+                <button type="button" class="btn btn-primary" data-formato="xlsx" data-acao="baixarExtrato">Baixar Excel (.xlsx)</button>
+                <button type="button" class="btn btn-outline" data-formato="csv" data-acao="baixarExtrato">Baixar CSV</button>
             </div>
         </div>
     </section>
@@ -157,23 +157,23 @@
 
 <!-- BARRA INFERIOR FLUTUANTE -->
 <nav class="bottom-nav" aria-label="Navegação principal">
-    <button class="nav-item active" aria-current="page" onclick="mudarAba('tab-inicio', this)">
+    <button class="nav-item active" aria-current="page" data-acao="mudarAba" data-aba="tab-inicio">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Início</span>
     </button>
-    <button class="nav-item" onclick="mudarAba('tab-pendencias', this)">
+    <button class="nav-item" data-acao="mudarAba" data-aba="tab-pendencias">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>Pendências</span>
     </button>
-    <button class="nav-item" onclick="mudarAba('tab-historico', this)">
+    <button class="nav-item" data-acao="mudarAba" data-aba="tab-historico">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Histórico</span>
     </button>
-    <button class="nav-item" onclick="mudarAba('tab-custos', this)">
+    <button class="nav-item" data-acao="mudarAba" data-aba="tab-custos">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>Custos</span>
     </button>
-    <button class="nav-item" onclick="mudarAba('tab-relatorio', this)">
+    <button class="nav-item" data-acao="mudarAba" data-aba="tab-relatorio">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg>
         <span>Relatório</span>
     </button>
@@ -189,7 +189,7 @@
             <div class="form-group"><label for="v-ano">Ano</label><input type="number" id="v-ano" required value="2004"></div>
             <div class="form-group"><label for="v-km">Quilometragem atual (opcional)</label><input type="number" id="v-km" min="0" inputmode="numeric" placeholder="Ex: 145000"></div>
             <label class="check-box-row">
-                <input type="checkbox" id="v-financiado" onchange="document.getElementById('campos-fin').classList.toggle('hidden')">
+                <input type="checkbox" id="v-financiado" data-alterna="campos-fin">
                 <span>Carro financiado ou parcelado?</span>
             </label>
             <div id="campos-fin" class="hidden">
@@ -200,11 +200,11 @@
                 </div>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
             <div id="box-excluir-veiculo" class="hidden" style="margin-top:14px; text-align:center;">
-                <button type="button" class="link-btn" style="color:var(--alta);" onclick="deletarVeiculoAtual()">Excluir este veículo</button>
+                <button type="button" class="link-btn" style="color:var(--alta);" data-acao="deletarVeiculoAtual">Excluir este veículo</button>
             </div>
         </form>
     </div>
@@ -225,7 +225,7 @@
                 </select>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
@@ -239,7 +239,7 @@
         <form id="form-concluir">
             <input type="hidden" id="conc-id">
             <label class="check-box-row">
-                <input type="checkbox" id="conc-salvar" onchange="document.getElementById('conc-detalhes').classList.toggle('hidden')">
+                <input type="checkbox" id="conc-salvar" data-alterna="conc-detalhes">
                 <span>Salvar no Histórico de Manutenções?</span>
             </label>
             <div id="conc-detalhes">
@@ -248,7 +248,7 @@
                     <div class="form-group"><label for="conc-valor">Valor Peça/Serviço (opcional)</label><input type="number" step="0.01" id="conc-valor" placeholder="0,00"></div>
                 </div>
                 <label class="check-box-row">
-                    <input type="checkbox" id="conc-tem-mo" onchange="document.getElementById('conc-box-mo').classList.toggle('hidden')">
+                    <input type="checkbox" id="conc-tem-mo" data-alterna="conc-box-mo">
                     <span>Gastou com mão de obra?</span>
                 </label>
                 <div id="conc-box-mo" class="form-group hidden">
@@ -257,7 +257,7 @@
                 </div>
                 <div class="form-group"><label for="conc-km">KM atual na troca (opcional)</label><input type="number" id="conc-km" placeholder="Ex: 145000"></div>
                 <label class="check-box-row">
-                    <input type="checkbox" id="conc-tem-prox" onchange="document.getElementById('conc-box-prox').classList.toggle('hidden')">
+                    <input type="checkbox" id="conc-tem-prox" data-alterna="conc-box-prox">
                     <span>Sabe quando será a próxima troca?</span>
                 </label>
                 <div id="conc-box-prox" class="grid-2 hidden">
@@ -267,7 +267,7 @@
                 <div class="form-group"><label for="conc-link">Link da Nota no Drive (opcional)</label><input type="url" id="conc-link" placeholder="https://drive.google.com/..."></div>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar</button>
             </div>
         </form>
@@ -287,7 +287,7 @@
             </div>
 
             <label class="check-box-row">
-                <input type="checkbox" id="m-tem-mo" onchange="document.getElementById('m-box-mo').classList.toggle('hidden')">
+                <input type="checkbox" id="m-tem-mo" data-alterna="m-box-mo">
                 <span>Gastou com mão de obra?</span>
             </label>
             <div id="m-box-mo" class="form-group hidden">
@@ -298,7 +298,7 @@
             <div class="form-group"><label for="m-km">KM atual da troca (opcional)</label><input type="number" id="m-km" placeholder="Ex: 145000"></div>
 
             <label class="check-box-row">
-                <input type="checkbox" id="m-tem-prox" onchange="document.getElementById('m-box-prox').classList.toggle('hidden')">
+                <input type="checkbox" id="m-tem-prox" data-alterna="m-box-prox">
                 <span>Sabe quando será a próxima troca?</span>
             </label>
             <div id="m-box-prox" class="grid-2 hidden">
@@ -308,7 +308,7 @@
 
             <div class="form-group"><label for="m-link">Link Comprovante Drive (opcional)</label><input type="url" id="m-link" placeholder="https://drive.google.com/..."></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
@@ -324,7 +324,7 @@
             <div class="form-group"><label for="parc-valor">Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="parc-valor" required></div>
             <div class="form-group"><label for="parc-data">Data do Pagamento</label><input type="date" id="parc-data" required></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar</button>
             </div>
         </form>
@@ -344,7 +344,7 @@
             </div>
             <div class="form-group"><label for="f-link">Link da Pasta do Google Drive (opcional)</label><input type="url" id="f-link" placeholder="https://drive.google.com/drive/folders/..."></div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
@@ -370,7 +370,7 @@
             </div>
 
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar Pagamento</button>
             </div>
         </form>
@@ -388,7 +388,7 @@
                 <small style="color:var(--text-sec); font-size:12px; display:block; margin-top:6px;">Ao registrar abastecimentos e manutenções com KM, ele também é atualizado sozinho.</small>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
@@ -413,7 +413,7 @@
             </label>
             <p style="color:var(--text-sec); font-size:12px; margin:-6px 0 12px;">Com litros, KM e tanque cheio o DiCar calcula o consumo (km/l) do carro.</p>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
@@ -424,7 +424,7 @@
 <div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
     <div class="modal" role="alertdialog" aria-modal="true" aria-describedby="msg-texto" tabindex="-1" style="border-radius:24px; max-width:360px; text-align:center;">
         <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
-        <button type="button" class="btn btn-primary" onclick="fecharAviso()">OK</button>
+        <button type="button" class="btn btn-primary" data-acao="fecharAviso">OK</button>
     </div>
 </div>
 
@@ -440,872 +440,5 @@
     </div>
 </div>
 
-<script>
-const token = localStorage.getItem('dicar_token');
-if (!token) window.location.href = '/index.html';
-
-let veiculosLista = [];
-let veiculoAtivoId = localStorage.getItem('dicar_veiculo_id');
-// Calculada a cada uso (e não uma vez no carregamento) para não ficar velha se o app passar da meia-noite aberto
-const hoje = () => dataLocalISO();
-document.getElementById('filtro-mes').value = hoje().slice(0, 7);
-
-// Registros carregados da API, por id. Os botões das listas passam só o id (número),
-// nunca o objeto em JSON: um apóstrofo no título ("Troca d'óleo") quebrava o onclick.
-const registros = { pendencias: new Map(), manutencoes: new Map(), fixos: new Map(), abastecimentos: new Map() };
-function guardar(mapa, lista) {
-    mapa.clear();
-    lista.forEach(item => mapa.set(item.id, item));
-}
-const buscar = (mapa, id) => (id === null || id === undefined ? null : mapa.get(Number(id)) || null);
-
-// Link externo seguro (só http/https), aberto em nova aba sem dar acesso a esta página
-function linkExterno(url, texto) {
-    const seguro = urlSegura(url);
-    return seguro ? `<a href="${esc(seguro)}" target="_blank" rel="noopener noreferrer" class="link-btn">${texto}</a>` : '';
-}
-
-const svgEdit = `<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
-const svgDel = `<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
-
-async function api(url, method = 'GET', body = null) {
-    const opts = { method, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } };
-    if (body) opts.body = JSON.stringify(body);
-
-    let res;
-    try {
-        res = await fetch(url, opts);
-    } catch {
-        throw new Error('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
-    }
-    if (res.status === 401 || res.status === 403) {
-        sair();
-        // Silencioso: a página já está indo para o login, não há o que mostrar
-        throw Object.assign(new Error('Sessão expirada.'), { silencioso: true });
-    }
-    const ehJson = (res.headers.get('content-type') || '').includes('application/json');
-    const data = ehJson ? await res.json() : null;
-    if (!res.ok) throw new Error((data && data.erro) || 'Erro inesperado. Tente novamente em instantes.');
-    return data;
-}
-
-function mostrarAviso(texto) {
-    document.getElementById('msg-texto').innerText = texto;
-    document.getElementById('msg-modal').classList.add('open');
-    document.querySelector('#msg-modal button').focus();
-}
-
-// Qualquer erro não tratado (carregar listas, excluir etc.) aparece para o usuário em vez de sumir no console
-window.addEventListener('unhandledrejection', (e) => {
-    e.preventDefault();
-    if (!(e.reason && e.reason.silencioso)) mostrarAviso((e.reason && e.reason.message) || 'Erro inesperado.');
-});
-
-// Envio de formulário: trava o botão enquanto a requisição está em andamento (evita registro
-// duplicado por clique duplo) e mostra o erro sem fechar o modal, para o usuário corrigir.
-function aoEnviar(formId, acao) {
-    const form = document.getElementById(formId);
-    form.onsubmit = async (e) => {
-        e.preventDefault();
-        const botao = form.querySelector('button[type="submit"]');
-        if (botao.disabled) return;
-        botao.disabled = true;
-        try {
-            await acao();
-        } catch (err) {
-            if (!err.silencioso) mostrarAviso(err.message);
-        } finally {
-            botao.disabled = false;
-        }
-    };
-}
-
-function sair() { localStorage.clear(); window.location.href = '/index.html'; }
-// Ao abrir, o foco vai para o próprio modal (e não para o primeiro campo, para não abrir o
-// teclado do celular sozinho); ao fechar, volta para o botão que abriu o modal.
-let focoAntesDoModal = null;
-function abrirModal(id) {
-    if (!document.querySelector('.modal-backdrop.open')) focoAntesDoModal = document.activeElement;
-    const fundo = document.getElementById(id);
-    fundo.classList.add('open');
-    fundo.querySelector('.modal').focus();
-}
-function fecharModais() {
-    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
-    if (focoAntesDoModal && document.contains(focoAntesDoModal)) focoAntesDoModal.focus();
-    focoAntesDoModal = null;
-}
-function fecharAviso() {
-    document.getElementById('msg-modal').classList.remove('open');
-}
-// Esc ou clique no fundo escuro: fecha só a caixa de aviso se ela estiver por cima; senão, o modal
-// Confirmação no visual do app. Devolve uma Promise: true se confirmou, false se cancelou
-// (botão Cancelar, Esc ou clique fora). O foco começa em Cancelar, a opção segura.
-let respostaConfirmacao = null;
-function confirmar(texto, { acao = 'Excluir' } = {}) {
-    if (respostaConfirmacao) respostaConfirmacao(false);
-    const fundo = document.getElementById('modal-confirmar');
-    const anterior = document.activeElement;
-    document.getElementById('confirmar-texto').innerText = texto;
-    document.getElementById('confirmar-sim').innerText = acao;
-    return new Promise((resolve) => {
-        respostaConfirmacao = (resposta) => {
-            respostaConfirmacao = null;
-            fundo.classList.remove('open');
-            if (anterior && document.contains(anterior)) anterior.focus();
-            resolve(resposta);
-        };
-        fundo.classList.add('open');
-        document.getElementById('confirmar-nao').focus();
-    });
-}
-document.getElementById('confirmar-sim').onclick = () => respostaConfirmacao && respostaConfirmacao(true);
-document.getElementById('confirmar-nao').onclick = () => respostaConfirmacao && respostaConfirmacao(false);
-
-function fecharModalDoTopo() {
-    if (document.getElementById('msg-modal').classList.contains('open')) fecharAviso();
-    else if (respostaConfirmacao) respostaConfirmacao(false);
-    else fecharModais();
-}
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.querySelector('.modal-backdrop.open')) fecharModalDoTopo();
-});
-document.querySelectorAll('.modal-backdrop').forEach(fundo => {
-    fundo.addEventListener('click', (e) => { if (e.target === fundo) fecharModalDoTopo(); });
-});
-
-function mudarAba(abaId, btn) {
-    document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
-    document.getElementById(abaId).classList.add('active');
-    if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
-    if (abaId === 'tab-relatorio') carregarRelatorio();
-}
-
-function moeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-function decimal(v, casas = 1) { return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }); }
-
-async function iniciar() {
-    veiculosLista = await api('/api/veiculos');
-    const sel = document.getElementById('select-veiculo');
-    // Sem veículo: mostra as boas-vindas no lugar das abas (o CSS cuida do resto)
-    const semVeiculo = veiculosLista.length === 0;
-    document.body.classList.toggle('sem-veiculo', semVeiculo);
-    if (semVeiculo) {
-        sel.innerHTML = '';
-        veiculoAtivoId = null;
-        localStorage.removeItem('dicar_veiculo_id');
-        return;
-    }
-    if (!veiculosLista.some(v => v.id == veiculoAtivoId)) {
-        veiculoAtivoId = veiculosLista[0].id;
-        localStorage.setItem('dicar_veiculo_id', veiculoAtivoId);
-    }
-    sel.innerHTML = veiculosLista.map(v => `<option value="${v.id}" ${v.id == veiculoAtivoId ? 'selected' : ''}>${esc(v.modelo)} • ${esc(v.ano)}</option>`).join('');
-    carregarTudo();
-}
-
-function abrirModalVeiculo(v = null) {
-    document.getElementById('v-id').value = v ? v.id : '';
-    document.getElementById('titulo-modal-veiculo').innerText = v ? 'Editar Veículo' : 'Adicionar Veículo';
-    document.getElementById('v-modelo').value = v ? v.modelo : '';
-    document.getElementById('v-ano').value = v ? v.ano : 2004;
-    const fin = v ? !!v.financiado : false;
-    document.getElementById('v-financiado').checked = fin;
-    document.getElementById('campos-fin').classList.toggle('hidden', !fin);
-    document.getElementById('v-total').value = v ? v.valor_total_financiado : '';
-    document.getElementById('v-parcela').value = v ? v.valor_parcela_base : '';
-    document.getElementById('v-qtd').value = v ? v.parcelas_totais : '';
-    document.getElementById('v-km').value = v && v.km_atual !== null ? v.km_atual : '';
-    document.getElementById('box-excluir-veiculo').classList.toggle('hidden', !v);
-    abrirModal('modal-veiculo');
-}
-
-function editarVeiculoAtual() {
-    const atual = veiculosLista.find(v => v.id == veiculoAtivoId);
-    if (atual) abrirModalVeiculo(atual);
-}
-
-async function deletarVeiculoAtual() {
-    if (!(await confirmar('O veículo e todo o histórico dele (pendências, manutenções, custos e parcelas) serão apagados. Isso não pode ser desfeito.', { acao: 'Excluir veículo' }))) return;
-    await api(`/api/veiculos/${veiculoAtivoId}`, 'DELETE');
-    fecharModais();
-    iniciar();
-}
-
-function trocarVeiculo(id) {
-    veiculoAtivoId = id;
-    localStorage.setItem('dicar_veiculo_id', id);
-    carregarTudo();
-    if (document.getElementById('tab-relatorio').classList.contains('active')) carregarRelatorio();
-}
-
-// Esqueleto exibido nas listas enquanto os dados chegam (ao abrir o app e ao trocar de carro)
-const LISTAS = ['hero-lista', 'lista-lembretes', 'box-consumo', 'lista-pendencias', 'lista-ultimas-manutencoes', 'lista-historico', 'lista-fixos', 'lista-abastecimentos'];
-const ESQUELETO = '<div class="carregando" aria-hidden="true"><span></span><span></span></div>';
-
-async function carregarTudo() {
-    if (!veiculoAtivoId) return;
-    const principal = document.querySelector('main');
-    LISTAS.forEach(id => { document.getElementById(id).innerHTML = ESQUELETO; });
-    principal.setAttribute('aria-busy', 'true');
-    try {
-        await Promise.all([carregarPendencias(), carregarManutencoes(), carregarFinanciamento(), carregarCustos()]);
-    } finally {
-        principal.removeAttribute('aria-busy');
-    }
-}
-
-// Lista vazia com uma ação para sair dela, em vez de só um texto. Textos e ações são constantes do código.
-function estadoVazio(texto, acao = null) {
-    const botao = acao ? `<button type="button" class="link-btn" onclick="${acao.onclick}">${acao.texto}</button>` : '';
-    return `<div class="estado-vazio"><p>${texto}</p>${botao}</div>`;
-}
-
-// ==================== RESUMO DO MÊS (card do Início) ====================
-// Sempre o mês atual, independente do mês escolhido na aba Custos
-async function carregarResumo() {
-    const mes = hoje().slice(0, 7);
-    const resumo = await api(`/api/dados/${veiculoAtivoId}/resumo/${mes}`);
-    const [ano, numeroMes] = mes.split('-').map(Number);
-    const nomeMes = new Date(ano, numeroMes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
-
-    document.getElementById('hero-gasto-rotulo').innerText = `Gastos de ${nomeMes}`;
-    document.getElementById('hero-gasto-mes').innerText = moeda(resumo.total);
-    const nomes = { combustivel: 'Combustível', fixos: 'Fixos', manutencoes: 'Manutenção', parcelas: 'Parcelas' };
-    document.getElementById('hero-gasto-detalhe').innerText = Object.entries(resumo.categorias)
-        .filter(([, valor]) => valor > 0)
-        .map(([nome, valor]) => `${nomes[nome]} ${moeda(valor)}`)
-        .join(' · ');
-}
-
-// ==================== LEMBRETES E HODÔMETRO ====================
-let kmAtual = null;
-let lembretesAtuais = [];
-
-async function carregarLembretes() {
-    const dados = await api(`/api/dados/${veiculoAtivoId}/lembretes`);
-    kmAtual = dados.km_atual;
-    lembretesAtuais = dados.lembretes;
-    document.getElementById('km-atual-texto').innerText = kmAtual === null ? 'KM não informado' : formatarKm(kmAtual);
-
-    const visiveis = lembretesAtuais.slice(0, 4);
-    document.getElementById('lista-lembretes').innerHTML = visiveis.length ? visiveis.map((l, i) => {
-        const status = STATUS_LEMBRETE[l.status];
-        return `
-        <div class="item-card">
-            <div class="item-main">
-                <span class="badge badge-${status.classe}">${status.texto}</span>
-                <h4 style="margin-top:6px;">${esc(l.titulo)}</h4>
-                <div class="item-meta">${esc(textoLembrete(l))}</div>
-            </div>
-            <div class="item-right">
-                <button type="button" class="btn btn-outline btn-sm" onclick="registrarDoLembrete(${i})">Registrar</button>
-            </div>
-        </div>`;
-    }).join('') : estadoVazio('Nenhum lembrete. Ao registrar uma manutenção, informe a próxima troca (KM ou mês) para ser avisado aqui.');
-}
-
-// ==================== RELATÓRIO ANUAL (aba Relatório) ====================
-// Cores das categorias: ordem fixa da paleta validada (ver --serie-* no style.css)
-const CATEGORIAS_RELATORIO = [
-    { chave: 'combustivel', nome: 'Combustível' },
-    { chave: 'fixos', nome: 'Despesas fixas' },
-    { chave: 'manutencoes', nome: 'Manutenção' },
-    { chave: 'parcelas', nome: 'Parcelas' }
-];
-const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-
-// Anos no seletor: o atual e os 4 anteriores
-(function preencherAnos() {
-    const anoAtual = Number(hoje().slice(0, 4));
-    document.getElementById('filtro-ano').innerHTML = [0, 1, 2, 3, 4]
-        .map(i => `<option value="${anoAtual - i}">${anoAtual - i}</option>`).join('');
-})();
-
-async function carregarRelatorio() {
-    const box = document.getElementById('box-relatorio');
-    const ano = document.getElementById('filtro-ano').value;
-    box.innerHTML = ESQUELETO;
-    const r = await api(`/api/dados/${veiculoAtivoId}/relatorio/${ano}`);
-
-    if (r.total === 0) {
-        box.innerHTML = estadoVazio(`Nenhum gasto registrado em ${esc(ano)}.`);
-        return;
-    }
-
-    // Números principais
-    const destaques = [
-        ['Total do ano', moeda(r.total)],
-        ['Média por mês', r.media_mensal === null ? '—' : moeda(r.media_mensal)],
-        ['Custo por km', r.custo_por_km === null ? '—' : moeda(r.custo_por_km)]
-    ].map(([rotulo, valor]) => `<div><small>${rotulo}</small><strong>${valor}</strong></div>`).join('');
-
-    // Categorias: barra proporcional ao maior gasto do ano + valor e % escritos (legenda do gráfico)
-    const maiorCategoria = Math.max(...CATEGORIAS_RELATORIO.map(c => r.categorias[c.chave]));
-    const categorias = CATEGORIAS_RELATORIO.map(c => {
-        const valor = r.categorias[c.chave];
-        const largura = maiorCategoria > 0 ? (valor / maiorCategoria) * 100 : 0;
-        return `
-            <li class="categoria-linha">
-                <span class="categoria-nome"><span class="amostra serie-${c.chave}" aria-hidden="true"></span>${c.nome}</span>
-                <span class="categoria-barra" aria-hidden="true"><span class="serie-${c.chave}" style="width:${largura}%"></span></span>
-                <span class="categoria-valor">${moeda(valor)} <small>${Math.round((valor / r.total) * 100)}%</small></span>
-            </li>`;
-    }).join('');
-
-    // Gráfico mensal: colunas empilhadas na mesma escala, com o topo arredondado para um valor redondo
-    const topo = topoDoEixo(Math.max(...r.meses.map(m => m.total)));
-    const colunas = r.meses.map((m, i) => {
-        const partes = CATEGORIAS_RELATORIO.filter(c => m[c.chave] > 0);
-        const descricao = `${MESES_CURTOS[i]}: ${moeda(m.total)}` +
-            (partes.length ? ' — ' + partes.map(c => `${c.nome} ${moeda(m[c.chave])}`).join(', ') : '');
-        // Empilhado de baixo para cima na ordem fixa das categorias
-        const segmentos = partes.map(c => `<span class="segmento serie-${c.chave}" style="height:${(m[c.chave] / topo) * 100}%"></span>`).join('');
-        return `
-            <button type="button" class="coluna" data-mes="${i}" aria-label="${esc(descricao)}">
-                <span class="pilha">${segmentos}</span>
-                <span class="rotulo-mes" aria-hidden="true">${MESES_CURTOS[i].charAt(0)}</span>
-            </button>`;
-    }).join('');
-
-    // Tabela com todos os números (para leitores de tela e para quem prefere ver os valores)
-    const linhasTabela = r.meses.map((m, i) => `
-        <tr><th scope="row">${MESES_CURTOS[i]}</th>${CATEGORIAS_RELATORIO.map(c => `<td>${moeda(m[c.chave])}</td>`).join('')}<td><strong>${moeda(m.total)}</strong></td></tr>`).join('');
-
-    box.innerHTML = `
-        <div class="item-card relatorio-destaques">${destaques}</div>
-        <div class="item-card col">
-            <h4 style="margin-bottom:10px;">Gastos por categoria</h4>
-            <ul class="categorias-lista">${categorias}</ul>
-        </div>
-        <div class="item-card col grafico-card">
-            <h4>Gastos por mês</h4>
-            <div class="grafico" role="group" aria-label="Gastos por mês em ${esc(ano)}">
-                <span class="eixo-topo" aria-hidden="true">${moeda(topo)}</span>
-                <div class="colunas">${colunas}</div>
-                <div class="dica-grafico" role="status" aria-live="polite" hidden></div>
-            </div>
-            <details class="tabela-relatorio">
-                <summary>Ver tabela mês a mês</summary>
-                <div class="tabela-rolagem">
-                    <table>
-                        <thead><tr><th scope="col">Mês</th>${CATEGORIAS_RELATORIO.map(c => `<th scope="col">${c.nome}</th>`).join('')}<th scope="col">Total</th></tr></thead>
-                        <tbody>${linhasTabela}</tbody>
-                    </table>
-                </div>
-            </details>
-        </div>`;
-
-    // Dica ao passar o mouse, focar pelo teclado ou tocar numa coluna
-    const dica = box.querySelector('.dica-grafico');
-    const grafico = box.querySelector('.grafico');
-    box.querySelectorAll('.coluna').forEach(coluna => {
-        const mostrar = () => {
-            const m = r.meses[Number(coluna.dataset.mes)];
-            dica.innerHTML = `<strong>${MESES_CURTOS[coluna.dataset.mes]} · ${moeda(m.total)}</strong>` +
-                CATEGORIAS_RELATORIO.filter(c => m[c.chave] > 0)
-                    .map(c => `<span><span class="amostra serie-${c.chave}" aria-hidden="true"></span>${c.nome} ${moeda(m[c.chave])}</span>`).join('');
-            dica.hidden = false;
-            const caixa = grafico.getBoundingClientRect();
-            const alvo = coluna.getBoundingClientRect();
-            const centro = alvo.left - caixa.left + alvo.width / 2;
-            dica.style.left = `${Math.min(Math.max(centro, 80), caixa.width - 80)}px`;
-        };
-        const esconder = () => { dica.hidden = true; };
-        coluna.addEventListener('mouseenter', mostrar);
-        coluna.addEventListener('focus', mostrar);
-        coluna.addEventListener('mouseleave', esconder);
-        coluna.addEventListener('blur', esconder);
-    });
-}
-
-// O download precisa do token no cabeçalho, então não dá para usar um link direto:
-// busca o arquivo e entrega ao navegador como download.
-async function baixarExtrato(formato) {
-    const botao = document.querySelector(`.botoes-extrato [data-formato="${formato}"]`);
-    botao.disabled = true;
-    try {
-        let res;
-        try {
-            res = await fetch(`/api/dados/${veiculoAtivoId}/extrato.${formato}`, { headers: { 'Authorization': 'Bearer ' + token } });
-        } catch {
-            throw new Error('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
-        }
-        if (res.status === 401 || res.status === 403) { sair(); return; }
-        if (!res.ok) throw new Error('Não foi possível gerar o extrato. Tente novamente em instantes.');
-
-        const nome = ((res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/) || [])[1] || `dicar-extrato.${formato}`;
-        const url = URL.createObjectURL(await res.blob());
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = nome;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (err) {
-        mostrarAviso(err.message);
-    } finally {
-        botao.disabled = false;
-    }
-}
-
-// ==================== CONSUMO (aba Custos) ====================
-async function carregarConsumo() {
-    const c = await api(`/api/dados/${veiculoAtivoId}/consumo`);
-    const box = document.getElementById('box-consumo');
-    if (c.media_km_por_litro === null) {
-        box.innerHTML = estadoVazio('Registre abastecimentos com litros, KM e tanque cheio: a partir do segundo tanque cheio o consumo do carro aparece aqui.');
-        return;
-    }
-    box.innerHTML = `
-        <div class="item-card consumo-card">
-            <div><small>Consumo médio</small><strong>${decimal(c.media_km_por_litro)} km/l</strong></div>
-            <div><small>Custo por km</small><strong>${moeda(c.custo_por_km)}</strong></div>
-            <div><small>Último tanque</small><strong>${decimal(c.ultimo.km_por_litro)} km/l</strong><span>${formatarKm(c.ultimo.km_rodados)}</span></div>
-        </div>`;
-}
-
-// "Registrar" abre uma manutenção nova já com o título do serviço do lembrete
-function registrarDoLembrete(indice) {
-    const l = lembretesAtuais[indice];
-    if (l) abrirModalManutencao(null, l.titulo);
-}
-
-function abrirModalKm() {
-    document.getElementById('km-atual').value = kmAtual === null ? '' : kmAtual;
-    abrirModal('modal-km');
-}
-
-// Várias listas mudam ao mesmo tempo (ex.: carregarTudo); resumo e lembretes são buscados uma vez só
-let painelAgendado = null;
-function atualizarResumo() {
-    clearTimeout(painelAgendado);
-    painelAgendado = setTimeout(() => { carregarResumo(); carregarLembretes(); carregarConsumo(); }, 50);
-}
-
-// ==================== PENDÊNCIAS ====================
-function abrirModalPendencia(id = null) {
-    const item = buscar(registros.pendencias, id);
-    document.getElementById('p-id').value = item ? item.id : '';
-    document.getElementById('titulo-modal-pendencia').innerText = item ? 'Editar Pendência' : 'Nova Pendência';
-    document.getElementById('p-titulo').value = item ? item.titulo : '';
-    document.getElementById('p-prioridade').value = item ? item.prioridade : 'MEDIA';
-    abrirModal('modal-pendencia');
-}
-
-async function deletarPendencia(id) {
-    if (!(await confirmar('Apagar esta pendência?'))) return;
-    await api(`/api/dados/${veiculoAtivoId}/pendencias/${id}`, 'DELETE');
-    carregarPendencias();
-}
-
-async function carregarPendencias() {
-    const lista = await api(`/api/dados/${veiculoAtivoId}/pendencias`);
-    guardar(registros.pendencias, lista);
-    document.getElementById('hero-contador').innerText = contarPendencias(lista.length);
-
-    const top3 = lista.slice(0, 3);
-    document.getElementById('hero-lista').innerHTML = top3.length ? top3.map(p => `
-        <div class="hero-item">
-            <div><strong>${esc(p.titulo)}</strong><span>Prioridade ${esc(nomePrioridade(p.prioridade).toLowerCase())}</span></div>
-            <button class="hero-ok-btn" onclick="abrirConcluir(${p.id})">Concluir</button>
-        </div>
-    `).join('') : '<p style="font-size:13.5px; opacity:0.85;">Nenhuma pendência no momento. Tudo em dia!</p>';
-
-    document.getElementById('lista-pendencias').innerHTML = lista.length ? lista.map(p => `
-        <div class="item-card">
-            <div class="item-main">
-                <span class="badge badge-${esc(p.prioridade)}">${esc(nomePrioridade(p.prioridade))}</span>
-                <h4 style="margin-top:6px;">${esc(p.titulo)}</h4>
-            </div>
-            <div class="item-right">
-                <button class="btn btn-primary btn-sm" onclick="abrirConcluir(${p.id})">OK</button>
-                <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalPendencia(${p.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarPendencia(${p.id})">${svgDel}</button>
-                </div>
-            </div>
-        </div>
-    `).join('') : estadoVazio('Nada pendente por aqui. Anote o que o carro precisa para não esquecer.', { texto: '+ Nova pendência', onclick: 'abrirModalPendencia()' });
-}
-
-function abrirConcluir(id) {
-    const p = buscar(registros.pendencias, id);
-    if (!p) return;
-    document.getElementById('conc-id').value = p.id;
-    document.getElementById('titulo-concluir').innerText = `Concluir: ${p.titulo}`;
-    const importante = p.prioridade !== 'BAIXA';
-    document.getElementById('conc-salvar').checked = importante;
-    document.getElementById('conc-detalhes').classList.toggle('hidden', !importante);
-    document.getElementById('conc-data').value = hoje();
-    document.getElementById('conc-valor').value = '';
-    document.getElementById('conc-tem-mo').checked = false;
-    document.getElementById('conc-box-mo').classList.add('hidden');
-    document.getElementById('conc-mo').value = '';
-    document.getElementById('conc-km').value = '';
-    document.getElementById('conc-tem-prox').checked = false;
-    document.getElementById('conc-box-prox').classList.add('hidden');
-    document.getElementById('conc-data-prox').value = '';
-    document.getElementById('conc-km-prox').value = '';
-    document.getElementById('conc-link').value = '';
-    abrirModal('modal-concluir');
-}
-
-// ==================== MANUTENÇÕES ====================
-function abrirModalManutencao(id = null, tituloSugerido = '') {
-    const m = buscar(registros.manutencoes, id);
-    document.getElementById('m-id').value = m ? m.id : '';
-    document.getElementById('titulo-modal-manutencao').innerText = m ? 'Editar Manutenção' : 'Registrar Manutenção';
-    document.getElementById('m-titulo').value = m ? m.titulo : tituloSugerido;
-    document.getElementById('m-data').value = m ? m.data_servico.split('T')[0] : hoje();
-    document.getElementById('m-valor').value = (m && Number(m.valor) > 0) ? m.valor : '';
-
-    const temMo = m && Number(m.valor_mao_obra) > 0;
-    document.getElementById('m-tem-mo').checked = !!temMo;
-    document.getElementById('m-box-mo').classList.toggle('hidden', !temMo);
-    document.getElementById('m-mo').value = temMo ? m.valor_mao_obra : '';
-
-    document.getElementById('m-km').value = (m && m.km_servico) ? m.km_servico : '';
-
-    const temProx = m && (m.data_proxima || m.km_proxima);
-    document.getElementById('m-tem-prox').checked = !!temProx;
-    document.getElementById('m-box-prox').classList.toggle('hidden', !temProx);
-    document.getElementById('m-data-prox').value = (m && m.data_proxima) ? m.data_proxima : '';
-    document.getElementById('m-km-prox').value = (m && m.km_proxima) ? m.km_proxima : '';
-
-    document.getElementById('m-link').value = (m && m.link_comprovante) ? m.link_comprovante : '';
-    abrirModal('modal-manutencao');
-}
-
-async function deletarManutencao(id) {
-    if (!(await confirmar('Apagar este registro do histórico?'))) return;
-    await api(`/api/dados/${veiculoAtivoId}/manutencoes/${id}`, 'DELETE');
-    carregarManutencoes();
-}
-
-async function carregarManutencoes() {
-    const lista = await api(`/api/dados/${veiculoAtivoId}/manutencoes`);
-    guardar(registros.manutencoes, lista);
-    atualizarResumo();
-    const renderItem = (m) => {
-        const total = Number(m.valor || 0) + Number(m.valor_mao_obra || 0);
-        const proxTxt = [
-            m.data_proxima ? `Prev: ${esc(m.data_proxima.split('-').reverse().join('/'))}` : '',
-            m.km_proxima ? `Próx: ${Number(m.km_proxima).toLocaleString()} km` : ''
-        ].filter(Boolean).join(' ou ');
-
-        return `
-        <div class="item-card">
-            <div class="item-main">
-                <h4>${esc(m.titulo)}</h4>
-                <div class="item-meta">
-                    ${new Date(m.data_servico).toLocaleDateString('pt-BR', {timeZone:'UTC'})}
-                    ${m.km_servico ? ` • ${Number(m.km_servico).toLocaleString()} km` : ''}
-                    ${proxTxt ? `<br><span style="color:var(--primary); font-weight:600;">${proxTxt}</span>` : ''}
-                    ${urlSegura(m.link_comprovante) ? `<br>${linkExterno(m.link_comprovante, 'Ver nota no Drive ↗')}` : ''}
-                </div>
-            </div>
-            <div class="item-right">
-                ${total > 0 ? `<div class="price-tag">${moeda(total)}${Number(m.valor_mao_obra) > 0 ? `<span class="price-sub">M.O: ${moeda(m.valor_mao_obra)}</span>` : ''}</div>` : ''}
-                <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalManutencao(${m.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarManutencao(${m.id})">${svgDel}</button>
-                </div>
-            </div>
-        </div>`;
-    };
-    document.getElementById('lista-ultimas-manutencoes').innerHTML = lista.slice(0, 3).map(renderItem).join('') || estadoVazio('Nenhum serviço registrado ainda.', { texto: '+ Registrar manutenção', onclick: 'abrirModalManutencao()' });
-    document.getElementById('lista-historico').innerHTML = lista.map(renderItem).join('') || estadoVazio('O histórico de serviços do carro aparece aqui.', { texto: '+ Registrar manutenção', onclick: 'abrirModalManutencao()' });
-}
-
-// ==================== FINANCIAMENTO & CUSTOS ====================
-async function deletarParcela(parcelaId) {
-    if (!(await confirmar('Desfazer o registro desta parcela?', { acao: 'Desfazer' }))) return;
-    await api(`/api/veiculos/${veiculoAtivoId}/parcelas/${parcelaId}`, 'DELETE');
-    carregarFinanciamento();
-}
-
-let financiamentoAtual = null;
-
-// Os valores sugeridos são calculados ao abrir o modal, com os dados mais recentes
-function abrirModalParcela() {
-    if (!financiamentoAtual) return;
-    document.getElementById('parc-num').value = proximaParcela(financiamentoAtual.parcelas);
-    document.getElementById('parc-valor').value = financiamentoAtual.veiculo.valor_parcela_base;
-    document.getElementById('parc-data').value = hoje();
-    abrirModal('modal-parcela');
-}
-
-async function carregarFinanciamento() {
-    const fin = await api(`/api/veiculos/${veiculoAtivoId}/financiamento`);
-    financiamentoAtual = fin;
-    atualizarResumo();
-    const box = document.getElementById('box-financiamento');
-    if (!fin.veiculo.financiado) { box.innerHTML = ''; return; }
-    const pct = Math.min(100, (fin.totalPago / fin.veiculo.valor_total_financiado) * 100 || 0);
-
-    const ultimasParcelas = fin.parcelas.slice(0, 3).map(p => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; margin-top:8px; border-top:1px solid var(--border); font-size:12.5px;">
-            <span>Parcela <strong>#${p.numero_parcela}</strong> • ${new Date(p.data_pagamento).toLocaleDateString('pt-BR', {timeZone:'UTC'})}</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <strong>${moeda(p.valor_pago)}</strong>
-                <button class="mini-icon-btn del" title="Excluir parcela" aria-label="Excluir parcela" onclick="deletarParcela(${p.id})">${svgDel}</button>
-            </div>
-        </div>
-    `).join('');
-
-    box.innerHTML = `
-        <div class="item-card col">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h4>Financiamento (${fin.parcelas.length}/${fin.veiculo.parcelas_totais} pagas)</h4>
-                <button class="btn btn-primary btn-sm" onclick="abrirModalParcela()">Pagar Parcela</button>
-            </div>
-            <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-sec);">
-                <span>Pago: <strong style="color:var(--text);">${moeda(fin.totalPago)}</strong></span>
-                <span>Restante: <strong style="color:var(--text);">${moeda(fin.restante)}</strong></span>
-            </div>
-            ${ultimasParcelas}
-        </div>`;
-}
-
-function abrirModalFixo(id = null) {
-    const f = buscar(registros.fixos, id);
-    document.getElementById('f-id').value = f ? f.id : '';
-    document.getElementById('titulo-modal-fixo').innerText = f ? 'Editar Despesa Fixa' : 'Nova Despesa Fixa';
-    document.getElementById('f-titulo').value = f ? f.titulo : '';
-    document.getElementById('f-valor').value = f ? f.valor_padrao : '';
-    document.getElementById('f-dia').value = f ? f.dia_vencimento : 10;
-    document.getElementById('f-link').value = (f && f.link_pasta_drive) ? f.link_pasta_drive : '';
-    abrirModal('modal-fixo');
-}
-
-function abrirModalPagarFixo(id) {
-    const f = buscar(registros.fixos, id);
-    if (!f) return;
-    document.getElementById('pf-id').value = f.id;
-    document.getElementById('titulo-pagar-fixo').innerText = `Pagar: ${f.titulo}`;
-    document.getElementById('pf-valor').value = f.valor_padrao;
-    document.getElementById('pf-data').value = hoje();
-
-    const boxDrive = document.getElementById('pf-box-drive');
-    const btnDrive = document.getElementById('pf-btn-drive');
-    const linkDrive = urlSegura(f.link_pasta_drive);
-    if (linkDrive) {
-        btnDrive.href = linkDrive;
-        boxDrive.classList.remove('hidden');
-    } else {
-        boxDrive.classList.add('hidden');
-    }
-    abrirModal('modal-pagar-fixo');
-}
-
-async function desfazerPagamentoFixo(pagamentoId) {
-    if (!(await confirmar('Desfazer o pagamento deste mês?', { acao: 'Desfazer' }))) return;
-    await api(`/api/dados/${veiculoAtivoId}/pagamentos-fixos/${pagamentoId}`, 'DELETE');
-    carregarCustos();
-}
-
-async function deletarFixo(id) {
-    if (!(await confirmar('Remover esta despesa fixa? Os pagamentos registrados dela também serão apagados.', { acao: 'Remover' }))) return;
-    await api(`/api/dados/${veiculoAtivoId}/fixos/${id}`, 'DELETE');
-    carregarCustos();
-}
-
-function abrirModalAbastecimento(id = null) {
-    const a = buscar(registros.abastecimentos, id);
-    document.getElementById('a-id').value = a ? a.id : '';
-    document.getElementById('titulo-modal-abast').innerText = a ? 'Editar Abastecimento' : 'Registrar Abastecimento';
-    document.getElementById('a-data').value = a ? a.data_abastecimento.split('T')[0] : hoje();
-    document.getElementById('a-valor').value = a ? a.valor : '';
-    document.getElementById('a-litros').value = a && a.litros !== null ? a.litros : '';
-    document.getElementById('a-km').value = a && a.km !== null ? a.km : '';
-    document.getElementById('a-cheio').checked = !!(a && a.tanque_cheio);
-    abrirModal('modal-abastecimento');
-}
-
-async function deletarAbastecimento(id) {
-    if (!(await confirmar('Apagar este abastecimento?'))) return;
-    await api(`/api/dados/${veiculoAtivoId}/abastecimentos/${id}`, 'DELETE');
-    carregarCustos();
-}
-
-async function carregarCustos() {
-    const mes = document.getElementById('filtro-mes').value;
-    const dados = await api(`/api/dados/${veiculoAtivoId}/custos/${mes}`);
-    guardar(registros.fixos, dados.fixos);
-    guardar(registros.abastecimentos, dados.abastecimentos);
-    atualizarResumo();
-
-    document.getElementById('lista-fixos').innerHTML = dados.fixos.map(f => {
-        return `
-        <div class="item-card">
-            <div class="item-main">
-                <h4>${esc(f.titulo)} • Dia ${esc(f.dia_vencimento)}</h4>
-                <div class="item-meta">
-                    ${f.pagamento_id ? `<span class="badge badge-OK">Pago (${moeda(f.valor_pago)})</span>` : `Valor base: ${moeda(f.valor_padrao)}`}
-                    ${urlSegura(f.link_pasta_drive) ? ` • ${linkExterno(f.link_pasta_drive, 'Pasta Drive ↗')}` : ''}
-                </div>
-            </div>
-            <div class="item-right">
-                ${!f.pagamento_id
-                    ? `<button class="btn btn-primary btn-sm" onclick="abrirModalPagarFixo(${f.id})">Pagar</button>`
-                    : `<button class="btn btn-outline btn-sm" onclick="desfazerPagamentoFixo(${f.pagamento_id})">Desfazer</button>`}
-                <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalFixo(${f.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarFixo(${f.id})">${svgDel}</button>
-                </div>
-            </div>
-        </div>`;
-    }).join('') || estadoVazio('Seguro, IPVA, estacionamento: cadastre o que se repete todo mês.', { texto: '+ Nova despesa fixa', onclick: 'abrirModalFixo()' });
-
-    const totalGas = dados.abastecimentos.reduce((acc, a) => acc + Number(a.valor), 0);
-    document.getElementById('total-gasolina').innerText = moeda(totalGas);
-
-    document.getElementById('lista-abastecimentos').innerHTML = dados.abastecimentos.map(a => `
-        <div class="item-card">
-            <div class="item-main">
-                <h4>Abastecimento${a.tanque_cheio ? ' · tanque cheio' : ''}</h4>
-                <div class="item-meta">${[
-                    new Date(a.data_abastecimento).toLocaleDateString('pt-BR', {timeZone:'UTC'}),
-                    a.litros ? `${decimal(a.litros)} L (${moeda(a.valor / a.litros)}/L)` : '',
-                    a.km ? formatarKm(a.km) : ''
-                ].filter(Boolean).join(' • ')}</div>
-            </div>
-            <div class="item-right">
-                <div class="price-tag">${moeda(a.valor)}</div>
-                <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" aria-label="Editar" onclick="abrirModalAbastecimento(${a.id})">${svgEdit}</button>
-                    <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarAbastecimento(${a.id})">${svgDel}</button>
-                </div>
-            </div>
-        </div>`).join('') || estadoVazio('Nenhum abastecimento neste mês.', { texto: '+ Registrar abastecimento', onclick: 'abrirModalAbastecimento()' });
-}
-
-// ==================== SUBMITS DOS FORMULÁRIOS ====================
-aoEnviar('form-veiculo', async () => {
-    const id = document.getElementById('v-id').value;
-    const payload = {
-        modelo: document.getElementById('v-modelo').value,
-        ano: document.getElementById('v-ano').value,
-        km_atual: document.getElementById('v-km').value,
-        financiado: document.getElementById('v-financiado').checked,
-        valor_total_financiado: document.getElementById('v-total').value,
-        valor_parcela_base: document.getElementById('v-parcela').value,
-        parcelas_totais: document.getElementById('v-qtd').value
-    };
-    if (id) {
-        await api(`/api/veiculos/${id}`, 'PUT', payload);
-    } else {
-        const res = await api('/api/veiculos', 'POST', payload);
-        // O carro recém-criado vira o selecionado (antes só ia para o localStorage e o select ficava no antigo)
-        veiculoAtivoId = res.id;
-        localStorage.setItem('dicar_veiculo_id', res.id);
-    }
-    fecharModais(); iniciar();
-});
-
-aoEnviar('form-pendencia', async () => {
-    const id = document.getElementById('p-id').value;
-    const payload = {
-        titulo: document.getElementById('p-titulo').value,
-        prioridade: document.getElementById('p-prioridade').value
-    };
-    if (id) await api(`/api/dados/${veiculoAtivoId}/pendencias/${id}`, 'PUT', payload);
-    else await api(`/api/dados/${veiculoAtivoId}/pendencias`, 'POST', payload);
-    fecharModais(); carregarPendencias();
-});
-
-aoEnviar('form-concluir', async () => {
-    const id = document.getElementById('conc-id').value;
-    const temMo = document.getElementById('conc-tem-mo').checked;
-    const temProx = document.getElementById('conc-tem-prox').checked;
-    await api(`/api/dados/${veiculoAtivoId}/pendencias/${id}/concluir`, 'POST', {
-        salvarHistorico: document.getElementById('conc-salvar').checked,
-        data_servico: document.getElementById('conc-data').value,
-        valor: document.getElementById('conc-valor').value || 0,
-        valor_mao_obra: temMo ? (document.getElementById('conc-mo').value || 0) : 0,
-        km_servico: document.getElementById('conc-km').value || null,
-        data_proxima: temProx ? (document.getElementById('conc-data-prox').value || null) : null,
-        km_proxima: temProx ? (document.getElementById('conc-km-prox').value || null) : null,
-        link_comprovante: document.getElementById('conc-link').value || null
-    });
-    fecharModais(); carregarPendencias(); carregarManutencoes();
-});
-
-aoEnviar('form-manutencao', async () => {
-    const id = document.getElementById('m-id').value;
-    const temMo = document.getElementById('m-tem-mo').checked;
-    const temProx = document.getElementById('m-tem-prox').checked;
-    const payload = {
-        titulo: document.getElementById('m-titulo').value,
-        data_servico: document.getElementById('m-data').value,
-        valor: document.getElementById('m-valor').value || 0,
-        valor_mao_obra: temMo ? (document.getElementById('m-mo').value || 0) : 0,
-        km_servico: document.getElementById('m-km').value || null,
-        data_proxima: temProx ? (document.getElementById('m-data-prox').value || null) : null,
-        km_proxima: temProx ? (document.getElementById('m-km-prox').value || null) : null,
-        link_comprovante: document.getElementById('m-link').value || null
-    };
-    if (id) await api(`/api/dados/${veiculoAtivoId}/manutencoes/${id}`, 'PUT', payload);
-    else await api(`/api/dados/${veiculoAtivoId}/manutencoes`, 'POST', payload);
-    fecharModais(); carregarManutencoes();
-});
-
-aoEnviar('form-parcela', async () => {
-    await api(`/api/veiculos/${veiculoAtivoId}/parcelas`, 'POST', {
-        numero_parcela: document.getElementById('parc-num').value,
-        valor_pago: document.getElementById('parc-valor').value,
-        data_pagamento: document.getElementById('parc-data').value
-    });
-    fecharModais(); carregarFinanciamento();
-});
-
-aoEnviar('form-fixo', async () => {
-    const id = document.getElementById('f-id').value;
-    const payload = {
-        titulo: document.getElementById('f-titulo').value,
-        valor_padrao: document.getElementById('f-valor').value,
-        dia_vencimento: document.getElementById('f-dia').value,
-        link_pasta_drive: document.getElementById('f-link').value || null
-    };
-    if (id) await api(`/api/dados/${veiculoAtivoId}/fixos/${id}`, 'PUT', payload);
-    else await api(`/api/dados/${veiculoAtivoId}/fixos`, 'POST', payload);
-    fecharModais(); carregarCustos();
-});
-
-aoEnviar('form-pagar-fixo', async () => {
-    const fixoId = document.getElementById('pf-id').value;
-    await api(`/api/dados/${veiculoAtivoId}/fixos/${fixoId}/pagar`, 'POST', {
-        mes_ano: document.getElementById('filtro-mes').value,
-        valor_pago: document.getElementById('pf-valor').value,
-        data_pagamento: document.getElementById('pf-data').value
-    });
-    fecharModais(); carregarCustos();
-});
-
-aoEnviar('form-km', async () => {
-    await api(`/api/veiculos/${veiculoAtivoId}/km`, 'PUT', { km_atual: document.getElementById('km-atual').value });
-    fecharModais(); carregarLembretes();
-});
-
-aoEnviar('form-abastecimento', async () => {
-    const id = document.getElementById('a-id').value;
-    const payload = {
-        data_abastecimento: document.getElementById('a-data').value,
-        valor: document.getElementById('a-valor').value,
-        litros: document.getElementById('a-litros').value,
-        km: document.getElementById('a-km').value,
-        tanque_cheio: document.getElementById('a-cheio').checked
-    };
-    if (id) await api(`/api/dados/${veiculoAtivoId}/abastecimentos/${id}`, 'PUT', payload);
-    else await api(`/api/dados/${veiculoAtivoId}/abastecimentos`, 'POST', payload);
-    fecharModais(); carregarCustos();
-});
-
-iniciar();
-</script>
 </body>
 </html>

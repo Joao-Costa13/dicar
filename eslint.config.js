@@ -1,7 +1,6 @@
 // Configuração do ESLint (flat config).
-// Cobre o backend (api/), os testes e os arquivos .js do frontend (public/js/).
-// O JavaScript que ainda está dentro de public/*.html não é analisado; entra
-// conforme for separado em arquivos .js (A5).
+// Cobre o backend (api/, server/), os testes e o frontend (public/js/, módulos ES).
+// Os HTMLs não têm JS inline: a CSP bloqueante não permite (A5).
 const js = require('@eslint/js');
 const globals = require('globals');
 
@@ -18,22 +17,28 @@ module.exports = [
     { ignores: ['node_modules/'] },
     js.configs.recommended,
     {
-        // Frontend: scripts clássicos do navegador; `module` só existe quando o arquivo é importado nos testes
+        // Frontend: módulos ES do navegador (import/export entre os arquivos de public/js)
         files: ['public/js/**/*.js'],
         languageOptions: {
             ecmaVersion: 2023,
-            sourceType: 'script',
-            globals: { ...globals.browser, module: 'writable' }
+            sourceType: 'module',
+            globals: { ...globals.browser }
         },
-        rules: {
-            ...regras,
-            // As funções são globais de propósito: o JS inline do app.html as chama
-            'no-unused-vars': ['error', { caughtErrors: 'none', argsIgnorePattern: '^_', vars: 'local' }]
-        }
+        rules: regras
+    },
+    {
+        // Service worker: script clássico que roda no contexto do worker
+        files: ['public/sw.js'],
+        languageOptions: {
+            ecmaVersion: 2023,
+            sourceType: 'script',
+            globals: { ...globals.serviceworker }
+        },
+        rules: regras
     },
     {
         files: ['**/*.js'],
-        ignores: ['public/js/**'],
+        ignores: ['public/js/**', 'public/sw.js'],
         languageOptions: {
             ecmaVersion: 2023,
             sourceType: 'commonjs',

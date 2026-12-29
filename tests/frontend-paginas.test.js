@@ -104,16 +104,21 @@ test('S7: a CSP das páginas libera o Google Fonts usado no style.css', () => {
 });
 
 // ==================== Modais consistentes ====================
+// JS do frontend (módulos de public/js), sem as linhas de comentário
+const jsDoFrontend = () => fs.readdirSync(publico('js')).filter(f => f.endsWith('.js'))
+    .map(f => fs.readFileSync(publico('js', f), 'utf8').split('\n').filter(l => !l.trim().startsWith('//')).join('\n'))
+    .join('\n');
+
 test('UX: o app não usa os diálogos nativos do navegador (confirm/alert/prompt)', () => {
     const html = ler('app.html');
-    assert.doesNotMatch(html, /[^.\w](confirm|alert|prompt)\(/);
+    assert.doesNotMatch(html + jsDoFrontend(), /[^.\w](confirm|alert|prompt)\(/);
     assert.ok(html.includes('id="modal-confirmar"'));
 });
 
 // ==================== Estados de carregamento e vazio ====================
 test('UX: listas têm estado vazio com ação e o app tem boas-vindas sem veículo', () => {
     const html = ler('app.html');
-    assert.ok((html.match(/estadoVazio\('/g) || []).length >= 5);
+    assert.ok((jsDoFrontend().match(/estadoVazio\(/g) || []).length >= 7);
     assert.ok(html.includes('id="sem-veiculo"'));
     assert.doesNotMatch(html, /pendência\(s\)|Nenhuma pendência pendente|<option>Adicionar veículo<\/option>/);
 });
@@ -121,6 +126,6 @@ test('UX: listas têm estado vazio com ação e o app tem boas-vindas sem veícu
 // ==================== Extrato ====================
 test('Fase 4: aba Relatório oferece o extrato em Excel e em CSV', () => {
     const html = ler('app.html');
-    assert.ok(html.includes(`onclick="baixarExtrato('xlsx')">Baixar Excel (.xlsx)</button>`));
-    assert.ok(html.includes(`onclick="baixarExtrato('csv')">Baixar CSV</button>`));
+    assert.match(html, /data-formato="xlsx" data-acao="baixarExtrato">Baixar Excel \(\.xlsx\)<\/button>/);
+    assert.match(html, /data-formato="csv" data-acao="baixarExtrato">Baixar CSV<\/button>/);
 });

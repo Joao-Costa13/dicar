@@ -388,6 +388,21 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 .botoes-extrato { display: flex; flex-wrap: wrap; gap: 10px; }
 .botoes-extrato .btn { flex: 1 1 130px; padding: 14px 10px; font-size: 13.5px; white-space: nowrap; }
 
+/* Sem internet: os dados na tela são os últimos guardados pelo service worker */
+body.offline::before {
+    content: 'Sem conexão: mostrando os últimos dados salvos neste aparelho.';
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 8px 16px;
+    background: #FEF3C7;
+    color: #78350F;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
 /* Lista vazia com ação */
 .estado-vazio { text-align: center; padding: 22px 16px; margin-bottom: 12px; background: var(--surface); border: 1.5px dashed #DCE3EC; border-radius: 20px; }
 .estado-vazio p { color: var(--text-sec); font-size: 14px; margin-bottom: 8px; line-height: 1.45; }

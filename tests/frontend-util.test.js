@@ -47,10 +47,13 @@ test('B1: app.html não passa objetos em JSON dentro de onclick', () => {
 // ==================== B3: formulários ====================
 test('B3: todo formulário do app.html passa por aoEnviar() e não sobra alert()', () => {
     const html = fs.readFileSync(path.join(__dirname, '../public/app.html'), 'utf8');
+    // O JS dos formulários fica nos módulos de public/js (A5)
+    const pasta = path.join(__dirname, '../public/js');
+    const js = fs.readdirSync(pasta).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(pasta, f), 'utf8')).join('\n');
     const forms = [...html.matchAll(/<form id="([a-z-]+)"/g)].map(m => m[1]);
     assert.ok(forms.length >= 8);
-    for (const id of forms) assert.ok(html.includes(`aoEnviar('${id}'`), `${id} sem aoEnviar()`);
-    assert.doesNotMatch(html, /\balert\(/);
+    for (const id of forms) assert.ok(js.includes(`aoEnviar('${id}'`), `${id} sem aoEnviar()`);
+    assert.doesNotMatch(html + js, /\balert\(/);
 });
 
 // ==================== B4: próxima parcela ====================

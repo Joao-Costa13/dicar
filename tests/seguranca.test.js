@@ -38,7 +38,12 @@ test('S7: vercel.json aplica cabeçalhos às páginas, mas não às rotas da API
 
     assert.equal(nomes['X-Frame-Options'], 'DENY');
     assert.equal(nomes['X-Content-Type-Options'], 'nosniff');
-    const csp = nomes['Content-Security-Policy-Report-Only'];
+    // A5: CSP bloqueante (não mais Report-Only) e sem 'unsafe-inline' para scripts
+    assert.equal(nomes['Content-Security-Policy-Report-Only'], undefined);
+    const csp = nomes['Content-Security-Policy'];
+    const scriptSrc = csp.match(/script-src ([^;]*)/)[1];
+    assert.doesNotMatch(scriptSrc, /'unsafe-inline'|'unsafe-eval'/);
+    assert.match(csp, /worker-src 'self'/);
     assert.match(csp, /script-src [^;]*https:\/\/accounts\.google\.com\/gsi\/client/);
     assert.match(csp, /frame-src [^;]*https:\/\/accounts\.google\.com\/gsi\//);
     assert.match(csp, /object-src 'none'/);
