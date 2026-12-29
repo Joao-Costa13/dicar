@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
@@ -65,17 +66,43 @@ async function enviarEmailCodigo(email, nome, codigo, assunto) {
         from: `"DiCar - Diário do Carro" <${process.env.EMAIL_USER}>`,
         to: email,
         subject: assunto,
-        html: `
-            <div style="font-family:sans-serif; max-width:480px; margin:0 auto; padding:24px; border:1px solid #e2e8f0; border-radius:16px;">
-                <h2 style="color:#1D4ED8; margin-bottom:8px;">DiCar</h2>
-                <p>Olá, <strong>${escaparHtml(nome)}</strong>!</p>
-                <p>Use o código abaixo para confirmar sua solicitação:</p>
-                <div style="background:#EFF6FF; color:#1E3A8A; font-size:28px; font-weight:bold; letter-spacing:6px; text-align:center; padding:16px; border-radius:12px; margin:20px 0;">
-                    ${codigo}
-                </div>
-                <p style="color:#64748B; font-size:13px;">Este código expira em 15 minutos.</p>
-            </div>
-        `
+        headers: {
+            // RFC 3834: marca como mensagem automática e evita respostas de férias/ausência
+            'Auto-Submitted': 'auto-generated',
+            'X-Auto-Response-Suppress': 'All',
+            // ID único por envio: impede que o Gmail agrupe códigos diferentes na mesma conversa
+            'X-Entity-Ref-ID': crypto.randomUUID()
+        },
+        // Versão texto puro: e-mails só com HTML pontuam pior nos filtros de spam
+        text: [
+            `Olá, ${nome}!`,
+            '',
+            'Use o código abaixo para confirmar sua solicitação no DiCar:',
+            '',
+            `    ${codigo}`,
+            '',
+            'Este código expira em 15 minutos.',
+            'Se você não fez esta solicitação, ignore este e-mail.',
+            '',
+            '--',
+            'DiCar - Diário do Carro'
+        ].join('\n'),
+        html: `<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escaparHtml(assunto)}</title></head>
+<body style="margin:0; padding:16px; background:#F4F7FA;">
+    <div style="font-family:Arial, Helvetica, sans-serif; max-width:480px; margin:0 auto; padding:24px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; color:#0F172A;">
+        <h2 style="color:#1D4ED8; margin:0 0 8px;">DiCar</h2>
+        <p>Olá, <strong>${escaparHtml(nome)}</strong>!</p>
+        <p>Use o código abaixo para confirmar sua solicitação:</p>
+        <div style="background:#EFF6FF; color:#1E3A8A; font-size:28px; font-weight:bold; letter-spacing:6px; text-align:center; padding:16px; border-radius:12px; margin:20px 0;">
+            ${codigo}
+        </div>
+        <p style="color:#64748B; font-size:13px; margin:0 0 4px;">Este código expira em 15 minutos.</p>
+        <p style="color:#64748B; font-size:13px; margin:0;">Se você não fez esta solicitação, ignore este e-mail.</p>
+    </div>
+</body>
+</html>`
     });
 }
 
