@@ -54,6 +54,7 @@ const ROTAS_DO_VEICULO = [
     ['GET', '/api/dados/999/lembretes'],
     ['GET', '/api/dados/999/relatorio/2026'],
     ['GET', '/api/dados/999/extrato.csv'],
+    ['GET', '/api/dados/999/extrato.xlsx'],
     ['GET', '/api/dados/999/resumo/2026-12'],
     ['PUT', '/api/veiculos/999/km'],
     ['GET', '/api/veiculos/999/financiamento'],

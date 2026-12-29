@@ -117,3 +117,10 @@ test('UX: listas têm estado vazio com ação e o app tem boas-vindas sem veícu
     assert.ok(html.includes('id="sem-veiculo"'));
     assert.doesNotMatch(html, /pendência\(s\)|Nenhuma pendência pendente|<option>Adicionar veículo<\/option>/);
 });
+
+// ==================== Extrato ====================
+test('Fase 4: aba Relatório oferece o extrato em Excel e em CSV', () => {
+    const html = ler('app.html');
+    assert.ok(html.includes(`onclick="baixarExtrato('xlsx')">Baixar Excel (.xlsx)</button>`));
+    assert.ok(html.includes(`onclick="baixarExtrato('csv')">Baixar CSV</button>`));
+});

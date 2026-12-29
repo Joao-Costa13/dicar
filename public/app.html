@@ -146,8 +146,11 @@
             <h3>Extrato completo</h3>
         </div>
         <div class="item-card col">
-            <p class="item-meta" style="margin-bottom:12px;">Todo o histórico do carro (manutenções, combustível, despesas fixas e parcelas pagas) numa planilha que abre direto no Excel.</p>
-            <button type="button" class="btn btn-primary" id="btn-extrato" onclick="baixarExtrato()">Baixar extrato (CSV)</button>
+            <p class="item-meta" style="margin-bottom:12px;">Todo o histórico do carro (manutenções, combustível, despesas fixas e parcelas pagas) numa planilha. O Excel vem formatado, com totais e filtros; o CSV abre em qualquer programa.</p>
+            <div class="botoes-extrato">
+                <button type="button" class="btn btn-primary" data-formato="xlsx" onclick="baixarExtrato('xlsx')">Baixar Excel (.xlsx)</button>
+                <button type="button" class="btn btn-outline" data-formato="csv" onclick="baixarExtrato('csv')">Baixar CSV</button>
+            </div>
         </div>
     </section>
 </main>
@@ -819,20 +822,20 @@ async function carregarRelatorio() {
 
 // O download precisa do token no cabeçalho, então não dá para usar um link direto:
 // busca o arquivo e entrega ao navegador como download.
-async function baixarExtrato() {
-    const botao = document.getElementById('btn-extrato');
+async function baixarExtrato(formato) {
+    const botao = document.querySelector(`.botoes-extrato [data-formato="${formato}"]`);
     botao.disabled = true;
     try {
         let res;
         try {
-            res = await fetch(`/api/dados/${veiculoAtivoId}/extrato.csv`, { headers: { 'Authorization': 'Bearer ' + token } });
+            res = await fetch(`/api/dados/${veiculoAtivoId}/extrato.${formato}`, { headers: { 'Authorization': 'Bearer ' + token } });
         } catch {
             throw new Error('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
         }
         if (res.status === 401 || res.status === 403) { sair(); return; }
         if (!res.ok) throw new Error('Não foi possível gerar o extrato. Tente novamente em instantes.');
 
-        const nome = ((res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'dicar-extrato.csv';
+        const nome = ((res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/) || [])[1] || `dicar-extrato.${formato}`;
         const url = URL.createObjectURL(await res.blob());
         const link = document.createElement('a');
         link.href = url;

@@ -7,7 +7,7 @@ const { registrarKm } = require('../hodometro');
 const { calcularConsumo } = require('../consumo');
 const { calcularLembretes, hojeNoBrasil } = require('../lembretes');
 const { montarRelatorio } = require('../relatorio');
-const { gerarExtratoCsv } = require('../extrato');
+const { gerarExtratoCsv, nomeArquivoExtrato } = require('../extrato');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -181,9 +181,9 @@ router.get('/:veiculoId/relatorio/:ano', async (req, res) => {
     res.json(montarRelatorio(ano, linhas, km, hojeNoBrasil()));
 });
 
-// ==================== EXTRATO CSV ====================
-// Todo o histórico do veículo num CSV para o Excel brasileiro (ver api/extrato.js)
-router.get('/:veiculoId/extrato.csv', async (req, res) => {
+// ==================== EXTRATO (CSV e Excel) ====================
+// Todo o histórico do veículo, nos dois formatos, com as mesmas linhas (ver api/extrato.js)
+async function buscarDadosExtrato(req) {
     const { veiculoId } = req.params;
     const [[manutencoes], [abastecimentos], [pagamentosFixos], [parcelas]] = await Promise.all([
         db.query('SELECT id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante FROM manutencoes WHERE veiculo_id = ?', [veiculoId]),
@@ -196,14 +196,26 @@ router.get('/:veiculoId/extrato.csv', async (req, res) => {
         ),
         db.query('SELECT id, numero_parcela, valor_pago, data_pagamento, observacao FROM parcelas_pagas WHERE veiculo_id = ?', [veiculoId])
     ]);
+    return { manutencoes, abastecimentos, pagamentosFixos, parcelas, parcelasTotais: req.veiculo.parcelas_totais };
+}
 
-    const csv = gerarExtratoCsv({ manutencoes, abastecimentos, pagamentosFixos, parcelas, parcelasTotais: req.veiculo.parcelas_totais });
-    // Nome do arquivo só com letras/números do modelo (o cabeçalho não aceita qualquer caractere)
-    const modelo = String(req.veiculo.modelo).normalize('NFD').replace(/[̀-ͯ]/g, '')
-        .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'veiculo';
-    res.set('Content-Type', 'text/csv; charset=utf-8');
-    res.set('Content-Disposition', `attachment; filename="dicar-extrato-${modelo}-${hojeNoBrasil()}.csv"`);
-    res.send(csv);
+function enviarArquivo(res, conteudo, tipo, nome) {
+    res.set('Content-Type', tipo);
+    res.set('Content-Disposition', `attachment; filename="${nome}"`);
+    res.send(conteudo);
+}
+
+router.get('/:veiculoId/extrato.csv', async (req, res) => {
+    const csv = gerarExtratoCsv(await buscarDadosExtrato(req));
+    enviarArquivo(res, csv, 'text/csv; charset=utf-8', nomeArquivoExtrato(req.veiculo.modelo, hojeNoBrasil(), 'csv'));
+});
+
+router.get('/:veiculoId/extrato.xlsx', async (req, res) => {
+    // exceljs é grande: só é carregado quando alguém baixa a planilha
+    const { gerarExtratoXlsx } = require('../extratoXlsx');
+    const hoje = hojeNoBrasil();
+    const xlsx = await gerarExtratoXlsx(await buscarDadosExtrato(req), { veiculo: req.veiculo, hoje });
+    enviarArquivo(res, xlsx, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', nomeArquivoExtrato(req.veiculo.modelo, hoje, 'xlsx'));
 });
 
 // ==================== LEMBRETES ====================
