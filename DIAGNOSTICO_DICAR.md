@@ -289,6 +289,11 @@ Com a collation binária, `Joao@Gmail.com` e `joao@gmail.com` são e-mails **dif
 | S3 | Corrigido localmente (`authRoutes.js` + `index.html`: validação do `g_csrf_token`, token no fragmento `#`). Sem commit. **Testar em preview da Vercel antes de produção.** |
 | S4 | Corrigido localmente (`authRoutes.js`: escape do nome + limite de 100 caracteres). Sem commit. |
 | A1 | Parcial: `db/schema.sql` criado a partir do dump. Faltam as migrations numeradas. |
+| S1–S4 | Em produção desde `5cb41c0`, junto com a melhoria de entregabilidade do e-mail (texto puro + cabeçalhos). |
+| A2 | Feito na branch `feat/fase-1-base`: testes com `node:test` (sem dependências novas) + CI no GitHub Actions. Lint ainda pendente. |
+| A3 | Feito na branch `feat/fase-1-base`: `router.param('veiculoId')` em `api/middlewares/donoVeiculo.js`; veículo de outro usuário agora responde 404. |
+| A4 | Feito na branch `feat/fase-1-base`: `api/validacao.js` + middleware central de erro em `api/index.js`. Cobre também a parte de validação do B7 e os links `javascript:` do S6 no backend. |
+| A7 | Query de duplicatas rodada em produção em 28/12/2026: **nenhuma duplicata**, então a normalização pode ser feita sem mesclar contas. |
 
 ### Forma de execução sugerida
 
