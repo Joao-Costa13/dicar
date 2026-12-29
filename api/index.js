@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 require('dotenv').config();
 
@@ -13,7 +14,20 @@ const app = express();
 // Sem isso, req.ip seria o IP do proxy e o rate limit por IP juntaria todos os usuários.
 // Fora da Vercel não confiamos no cabeçalho, que poderia ser forjado.
 if (process.env.VERCEL) app.set('trust proxy', 1);
-app.use(cors());
+app.disable('x-powered-by');
+
+// Cabeçalhos de segurança da API. A API só responde JSON, então a CSP bloqueia tudo.
+// As páginas HTML (servidas direto pela Vercel, sem passar pelo Express) recebem
+// os cabeçalhos delas pelo vercel.json.
+app.use('/api', helmet({
+    contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }
+}));
+
+// Frontend e API estão no mesmo domínio, então o navegador não precisa de CORS.
+// Outras origens só se listadas em CORS_ORIGENS (separadas por vírgula).
+const origensPermitidas = (process.env.CORS_ORIGENS || '').split(',').map(o => o.trim()).filter(Boolean);
+app.use('/api', cors({ origin: origensPermitidas.length > 0 ? origensPermitidas : false }));
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 

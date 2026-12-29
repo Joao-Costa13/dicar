@@ -122,4 +122,4 @@ function tokenDe(usuarioId) {
     return jwt.sign({ id: usuarioId, email: `u${usuarioId}@example.com` }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 
-module.exports = { db, google, emails, iniciar, parar, chamar, tokenDe, raiz: path.join(__dirname, '..') };
+module.exports = { db, google, emails, iniciar, parar, chamar, tokenDe, base: () => base, raiz: path.join(__dirname, '..') };
