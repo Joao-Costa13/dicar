@@ -24,8 +24,9 @@ const r = {
         return t;
     }),
 
+    // Sempre em minúsculas: a coluna usuarios.email tem collation binária (diferencia maiúsculas)
     email: () => regra(undefined, (v) => {
-        const t = typeof v === 'string' ? v.trim() : '';
+        const t = typeof v === 'string' ? v.trim().toLowerCase() : '';
         if (t.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) throw new ErroValidacao('Informe um e-mail válido.');
         return t;
     }),

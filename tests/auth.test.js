@@ -138,3 +138,26 @@ test('login com senha errada responde 401 e com senha certa devolve token', asyn
     assert.equal(certo.status, 200);
     assert.ok(certo.json.token);
 });
+
+// ==================== A7: e-mail normalizado ====================
+test('A7: login com e-mail em maiúsculas e espaços busca o e-mail normalizado', async () => {
+    db.responder(() => [[]]);
+
+    await chamar('POST', '/api/auth/login', { body: { email: '  Ana.Silva@Example.COM ', senha: 'Senha@123' } });
+
+    assert.deepEqual(db.consultas('FROM usuarios WHERE email = ?')[0].params, ['ana.silva@example.com']);
+});
+
+test('A7: e-mail vindo do Google também é normalizado antes de buscar e de gravar', async () => {
+    google.payloads['cred-maiusc'] = payloadGoogle({ email: 'Vitima@Example.com' });
+    db.responder((sql) => {
+        if (sql.startsWith('SELECT')) return [[]];
+        return [{ insertId: 20 }];
+    });
+
+    const res = await chamar('POST', '/api/auth/google', { body: { credential: 'cred-maiusc' } });
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(db.consultas('WHERE email = ?')[0].params, ['vitima@example.com']);
+    assert.equal(db.consultas('INSERT INTO usuarios')[0].params[1], 'vitima@example.com');
+});

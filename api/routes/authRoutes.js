@@ -199,7 +199,8 @@ async function autenticarComTokenGoogle(credential) {
         audience: process.env.GOOGLE_CLIENT_ID
     });
     const payload = ticket.getPayload();
-    const { sub: googleId, email, name, email_verified } = payload;
+    const { sub: googleId, name, email_verified } = payload;
+    const email = String(payload.email || '').trim().toLowerCase();
 
     // Só vincula por e-mail se o Google garantir que o e-mail pertence a quem está logando
     if (!email_verified) {
