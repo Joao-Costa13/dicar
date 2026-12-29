@@ -2,7 +2,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA } = require('../api/extratoXlsx');
+const { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA, ESPACO_FILTRO } = require('../api/extratoXlsx');
 const { gerarExtratoCsv, COLUNAS } = require('../api/extrato');
 const { db, iniciar, parar, tokenDe, base } = require('./helpers');
 
@@ -163,4 +163,24 @@ test('xlsx: largura das colunas cabe o maior texto (cabeçalho e dados), e o que
     const linhaDoLink = [1, 2, 3, 4].map(i => ws.getRow(LINHA_CABECALHO + i)).find(r => r.getCell(12).value && r.getCell(12).value.hyperlink);
     assert.equal(linhaDoLink.getCell(12).alignment.wrapText, true);
     assert.ok(linhaDoLink.height > 15, 'a linha cresce para mostrar o link inteiro');
+});
+
+test('xlsx: título de coluna não fica embaixo do botão do filtro', async () => {
+    const ws = await abrir(await gerarExtratoXlsx(dados, { veiculo, hoje: '2026-12-29' }));
+    const cabecalho = ws.getRow(LINHA_CABECALHO);
+
+    COLUNAS.forEach((nome, i) => {
+        const cell = cabecalho.getCell(i + 1);
+        const largura = ws.getColumn(i + 1).width;
+        const al = cell.alignment;
+        // Toda coluna tem espaço para o título e para a seta do filtro
+        assert.ok(largura >= nome.length + ESPACO_FILTRO, `"${nome}": largura ${largura} sem espaço para o filtro`);
+        // Título à direita precisa de recuo, senão a seta fica em cima dele
+        if (al.horizontal === 'right') assert.ok(al.indent >= 1, `"${nome}" alinhado à direita sem recuo`);
+        // Título centralizado precisa da folga dos dois lados
+        if (al.horizontal === 'center') assert.ok(largura >= nome.length + ESPACO_FILTRO * 2, `"${nome}" centralizado sem folga`);
+    });
+    // As colunas estreitas que motivaram o ajuste
+    assert.ok(ws.getColumn(4).width >= 'KM'.length + ESPACO_FILTRO + 2);
+    assert.equal(cabecalho.getCell(4).alignment.horizontal, 'right');
 });

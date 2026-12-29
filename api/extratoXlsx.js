@@ -26,6 +26,9 @@ const COLUNAS_MOEDA = [8, 9, 10]; // Valor Peça/Serviço, Mão de Obra e Total
 
 const LINHA_CABECALHO = 4;
 const LARGURA_MAXIMA = 60; // acima disso o texto quebra linha (e a altura da linha acompanha)
+// O botão do filtro ocupa o canto direito de cada título: a coluna reserva esse espaço
+// e o título não pode ficar embaixo dele (senão "KM" e "Litros" somem atrás da seta).
+const ESPACO_FILTRO = 4;
 
 const paraData = (iso) => {
     const [a, m, d] = iso.split('-').map(Number);
@@ -72,7 +75,15 @@ async function gerarExtratoXlsx(dados, { veiculo, hoje }) {
         cell.value = nome;
         cell.font = { name: FONTE, size: 11, bold: true, color: { argb: COR.textoCabecalho } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COR.cabecalho } };
-        cell.alignment = { vertical: 'middle', horizontal: ['texto', 'data', 'centro'].includes(TIPOS[i]) ? (TIPOS[i] === 'texto' ? 'left' : 'center') : 'right' };
+        // Texto: à esquerda. Números: à direita (acima dos valores), com recuo para sair de baixo da seta
+        // (cada nível de recuo do Excel tem ~1 caractere; a seta tem ~16 px, então 3 níveis com folga).
+        // Centralizados (Data, Tanque Cheio): a folga de ESPACO_FILTRO dos dois lados mantém o título longe da seta.
+        const tipo = TIPOS[i];
+        cell.alignment = tipo === 'texto'
+            ? { vertical: 'middle', horizontal: 'left' }
+            : tipo === 'data' || tipo === 'centro'
+                ? { vertical: 'middle', horizontal: 'center' }
+                : { vertical: 'middle', horizontal: 'right', indent: 3 };
         cell.border = bordaFina;
     });
 
@@ -129,8 +140,11 @@ async function gerarExtratoXlsx(dados, { veiculo, hoje }) {
             l.valorPeca, l.valorMaoObra, l.valorTotal, l.proximaTroca, l.link
         ][c], TIPOS[c]))];
         if (COLUNAS_MOEDA.includes(c + 1)) textos.push(textoExibido(total.getCell(c + 1).value?.result ?? 0, 'moeda'));
-        const maior = Math.max(...textos.map((t, i) => t.length * (i === 0 ? 1.15 : 1))); // negrito é mais largo
-        return Math.min(Math.ceil(maior) + 3, LARGURA_MAXIMA);
+        // Título em negrito é mais largo e precisa do espaço do filtro; centralizado, do espaço dos dois lados
+        const folgaTitulo = ['data', 'centro'].includes(TIPOS[c]) ? ESPACO_FILTRO * 2 : ESPACO_FILTRO + 2;
+        const titulo = nome.length * 1.15 + folgaTitulo;
+        const maiorDado = Math.max(0, ...textos.slice(1).map(t => t.length)) + 3;
+        return Math.min(Math.ceil(Math.max(titulo, maiorDado)), LARGURA_MAXIMA);
     });
     // O título não entra na conta: ele pode passar por cima das colunas vizinhas, que ficam vazias nessa linha
     larguras.forEach((largura, c) => { ws.getColumn(c + 1).width = largura; });
@@ -153,4 +167,4 @@ async function gerarExtratoXlsx(dados, { veiculo, hoje }) {
     return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
-module.exports = { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA };
+module.exports = { gerarExtratoXlsx, LINHA_CABECALHO, LARGURA_MAXIMA, ESPACO_FILTRO };
