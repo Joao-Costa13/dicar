@@ -77,3 +77,23 @@ test('UX: prioridade aparece com acento e sem caixa alta', () => {
     assert.equal(nomePrioridade('ALTA'), 'Alta');
     assert.equal(nomePrioridade('BAIXA'), 'Baixa');
 });
+
+// ==================== Fase 4: lembretes e KM ====================
+const { formatarKm, textoLembrete, STATUS_LEMBRETE } = require('../public/js/util.js');
+
+test('Fase 4: KM formatado em pt-BR', () => {
+    assert.equal(formatarKm(150000), '150.000 km');
+});
+
+test('Fase 4: texto do lembrete por km e por mês', () => {
+    assert.equal(textoLembrete({ faltam_km: 500, km_proxima: 150500 }), 'Faltam 500 km');
+    assert.equal(textoLembrete({ faltam_km: -1200, km_proxima: 149000 }), 'Passou 1.200 km do previsto');
+    assert.equal(textoLembrete({ faltam_km: null, km_proxima: 150500 }), 'Aos 150.500 km (atualize o KM do carro)');
+    assert.equal(textoLembrete({ faltam_km: null, km_proxima: null, data_proxima: '2027-01', meses_restantes: 1 }), 'Previsto para 01/2027');
+    assert.equal(textoLembrete({ faltam_km: null, km_proxima: null, data_proxima: '2026-11', meses_restantes: -1 }), 'Venceu em 11/2026');
+    assert.equal(textoLembrete({ faltam_km: 300, km_proxima: 150300, data_proxima: '2026-12', meses_restantes: 0 }), 'Faltam 300 km · Previsto para este mês');
+});
+
+test('Fase 4: todo status de lembrete da API tem selo', () => {
+    for (const s of ['vencido', 'proximo', 'ok']) assert.ok(STATUS_LEMBRETE[s].texto && STATUS_LEMBRETE[s].classe);
+});

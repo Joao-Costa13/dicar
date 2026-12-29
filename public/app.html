@@ -79,6 +79,14 @@
         </div>
 
         <div class="section-header">
+            <h3>Próximas Manutenções</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalKm()" aria-label="Atualizar quilometragem do carro">
+                <span id="km-atual-texto">KM não informado</span> · Atualizar
+            </button>
+        </div>
+        <div id="lista-lembretes"></div>
+
+        <div class="section-header">
             <h3>Últimas Manutenções</h3>
             <button class="link-btn" onclick="mudarAba('tab-historico', document.querySelectorAll('.nav-item')[2])">Ver todas</button>
         </div>
@@ -154,6 +162,7 @@
             <input type="hidden" id="v-id">
             <div class="form-group"><label for="v-modelo">Modelo (ex: VW Gol G3)</label><input type="text" id="v-modelo" required></div>
             <div class="form-group"><label for="v-ano">Ano</label><input type="number" id="v-ano" required value="2004"></div>
+            <div class="form-group"><label for="v-km">Quilometragem atual (opcional)</label><input type="number" id="v-km" min="0" inputmode="numeric" placeholder="Ex: 145000"></div>
             <label class="check-box-row">
                 <input type="checkbox" id="v-financiado" onchange="document.getElementById('campos-fin').classList.toggle('hidden')">
                 <span>Carro financiado ou parcelado?</span>
@@ -338,6 +347,24 @@
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar Pagamento</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: ATUALIZAR KM -->
+<div id="modal-km" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-km-titulo" tabindex="-1">
+        <h3 id="modal-km-titulo">Quilometragem do carro</h3>
+        <form id="form-km">
+            <div class="form-group">
+                <label for="km-atual">KM atual no painel</label>
+                <input type="number" id="km-atual" min="0" max="9999999" inputmode="numeric" required placeholder="Ex: 145000">
+                <small style="color:var(--text-sec); font-size:12px; display:block; margin-top:6px;">Ao registrar abastecimentos e manutenções com KM, ele também é atualizado sozinho.</small>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:8px;">
+                <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
     </div>
@@ -553,6 +580,7 @@ function abrirModalVeiculo(v = null) {
     document.getElementById('v-total').value = v ? v.valor_total_financiado : '';
     document.getElementById('v-parcela').value = v ? v.valor_parcela_base : '';
     document.getElementById('v-qtd').value = v ? v.parcelas_totais : '';
+    document.getElementById('v-km').value = v && v.km_atual !== null ? v.km_atual : '';
     document.getElementById('box-excluir-veiculo').classList.toggle('hidden', !v);
     abrirModal('modal-veiculo');
 }
@@ -576,7 +604,7 @@ function trocarVeiculo(id) {
 }
 
 // Esqueleto exibido nas listas enquanto os dados chegam (ao abrir o app e ao trocar de carro)
-const LISTAS = ['hero-lista', 'lista-pendencias', 'lista-ultimas-manutencoes', 'lista-historico', 'lista-fixos', 'lista-abastecimentos'];
+const LISTAS = ['hero-lista', 'lista-lembretes', 'lista-pendencias', 'lista-ultimas-manutencoes', 'lista-historico', 'lista-fixos', 'lista-abastecimentos'];
 const ESQUELETO = '<div class="carregando" aria-hidden="true"><span></span><span></span></div>';
 
 async function carregarTudo() {
@@ -614,11 +642,49 @@ async function carregarResumo() {
         .join(' · ');
 }
 
-// Várias listas mudam ao mesmo tempo (ex.: carregarTudo); o resumo é buscado uma vez só
-let resumoAgendado = null;
+// ==================== LEMBRETES E HODÔMETRO ====================
+let kmAtual = null;
+let lembretesAtuais = [];
+
+async function carregarLembretes() {
+    const dados = await api(`/api/dados/${veiculoAtivoId}/lembretes`);
+    kmAtual = dados.km_atual;
+    lembretesAtuais = dados.lembretes;
+    document.getElementById('km-atual-texto').innerText = kmAtual === null ? 'KM não informado' : formatarKm(kmAtual);
+
+    const visiveis = lembretesAtuais.slice(0, 4);
+    document.getElementById('lista-lembretes').innerHTML = visiveis.length ? visiveis.map((l, i) => {
+        const status = STATUS_LEMBRETE[l.status];
+        return `
+        <div class="item-card">
+            <div class="item-main">
+                <span class="badge badge-${status.classe}">${status.texto}</span>
+                <h4 style="margin-top:6px;">${esc(l.titulo)}</h4>
+                <div class="item-meta">${esc(textoLembrete(l))}</div>
+            </div>
+            <div class="item-right">
+                <button type="button" class="btn btn-outline btn-sm" onclick="registrarDoLembrete(${i})">Registrar</button>
+            </div>
+        </div>`;
+    }).join('') : estadoVazio('Nenhum lembrete. Ao registrar uma manutenção, informe a próxima troca (KM ou mês) para ser avisado aqui.');
+}
+
+// "Registrar" abre uma manutenção nova já com o título do serviço do lembrete
+function registrarDoLembrete(indice) {
+    const l = lembretesAtuais[indice];
+    if (l) abrirModalManutencao(null, l.titulo);
+}
+
+function abrirModalKm() {
+    document.getElementById('km-atual').value = kmAtual === null ? '' : kmAtual;
+    abrirModal('modal-km');
+}
+
+// Várias listas mudam ao mesmo tempo (ex.: carregarTudo); resumo e lembretes são buscados uma vez só
+let painelAgendado = null;
 function atualizarResumo() {
-    clearTimeout(resumoAgendado);
-    resumoAgendado = setTimeout(carregarResumo, 50);
+    clearTimeout(painelAgendado);
+    painelAgendado = setTimeout(() => { carregarResumo(); carregarLembretes(); }, 50);
 }
 
 // ==================== PENDÊNCIAS ====================
@@ -690,11 +756,11 @@ function abrirConcluir(id) {
 }
 
 // ==================== MANUTENÇÕES ====================
-function abrirModalManutencao(id = null) {
+function abrirModalManutencao(id = null, tituloSugerido = '') {
     const m = buscar(registros.manutencoes, id);
     document.getElementById('m-id').value = m ? m.id : '';
     document.getElementById('titulo-modal-manutencao').innerText = m ? 'Editar Manutenção' : 'Registrar Manutenção';
-    document.getElementById('m-titulo').value = m ? m.titulo : '';
+    document.getElementById('m-titulo').value = m ? m.titulo : tituloSugerido;
     document.getElementById('m-data').value = m ? m.data_servico.split('T')[0] : hoje();
     document.getElementById('m-valor').value = (m && Number(m.valor) > 0) ? m.valor : '';
 
@@ -919,6 +985,7 @@ aoEnviar('form-veiculo', async () => {
     const payload = {
         modelo: document.getElementById('v-modelo').value,
         ano: document.getElementById('v-ano').value,
+        km_atual: document.getElementById('v-km').value,
         financiado: document.getElementById('v-financiado').checked,
         valor_total_financiado: document.getElementById('v-total').value,
         valor_parcela_base: document.getElementById('v-parcela').value,
@@ -1012,6 +1079,11 @@ aoEnviar('form-pagar-fixo', async () => {
         data_pagamento: document.getElementById('pf-data').value
     });
     fecharModais(); carregarCustos();
+});
+
+aoEnviar('form-km', async () => {
+    await api(`/api/veiculos/${veiculoAtivoId}/km`, 'PUT', { km_atual: document.getElementById('km-atual').value });
+    fecharModais(); carregarLembretes();
 });
 
 aoEnviar('form-abastecimento', async () => {

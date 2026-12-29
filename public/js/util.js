@@ -46,6 +46,37 @@ function nomePrioridade(prioridade) {
     return NOMES_PRIORIDADE[prioridade] || prioridade;
 }
 
+// 150000 -> "150.000 km"
+function formatarKm(km) {
+    return `${Number(km).toLocaleString('pt-BR')} km`;
+}
+
+// Status do lembrete (API) -> texto do selo e classe de cor já existente nos badges
+const STATUS_LEMBRETE = {
+    vencido: { texto: 'Vencido', classe: 'ALTA' },
+    proximo: { texto: 'Em breve', classe: 'MEDIA' },
+    ok: { texto: 'Em dia', classe: 'OK' }
+};
+
+// Linha explicativa do lembrete: "Faltam 500 km · Previsto para 01/2027"
+function textoLembrete(l) {
+    const partes = [];
+    if (l.faltam_km !== null && l.faltam_km !== undefined) {
+        if (l.faltam_km > 0) partes.push(`Faltam ${formatarKm(l.faltam_km)}`);
+        else if (l.faltam_km === 0) partes.push('Chegou no km previsto');
+        else partes.push(`Passou ${formatarKm(-l.faltam_km)} do previsto`);
+    } else if (l.km_proxima !== null && l.km_proxima !== undefined) {
+        partes.push(`Aos ${formatarKm(l.km_proxima)} (atualize o KM do carro)`);
+    }
+    if (l.data_proxima) {
+        const mesAno = l.data_proxima.split('-').reverse().join('/');
+        if (l.meses_restantes < 0) partes.push(`Venceu em ${mesAno}`);
+        else if (l.meses_restantes === 0) partes.push('Previsto para este mês');
+        else partes.push(`Previsto para ${mesAno}`);
+    }
+    return partes.join(' · ');
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela, contarPendencias, nomePrioridade };
+    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela, contarPendencias, nomePrioridade, formatarKm, STATUS_LEMBRETE, textoLembrete };
 }
