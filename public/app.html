@@ -7,6 +7,7 @@
     <link rel="icon" type="image/jpeg" href="/img/logo.jpeg">
     <link rel="manifest" href="/manifest.json">
     <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/util.js"></script>
 </head>
 <body>
 
@@ -353,8 +354,9 @@ if (!token) window.location.href = '/index.html';
 
 let veiculosLista = [];
 let veiculoAtivoId = localStorage.getItem('dicar_veiculo_id');
-const hoje = new Date().toISOString().split('T')[0];
-document.getElementById('filtro-mes').value = hoje.slice(0, 7);
+// Calculada a cada uso (e não uma vez no carregamento) para não ficar velha se o app passar da meia-noite aberto
+const hoje = () => dataLocalISO();
+document.getElementById('filtro-mes').value = hoje().slice(0, 7);
 
 const svgEdit = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
 const svgDel = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
@@ -486,7 +488,7 @@ function abrirConcluir(p) {
     const importante = p.prioridade !== 'BAIXA';
     document.getElementById('conc-salvar').checked = importante;
     document.getElementById('conc-detalhes').classList.toggle('hidden', !importante);
-    document.getElementById('conc-data').value = hoje;
+    document.getElementById('conc-data').value = hoje();
     document.getElementById('conc-valor').value = '';
     document.getElementById('conc-tem-mo').checked = false;
     document.getElementById('conc-box-mo').classList.add('hidden');
@@ -505,7 +507,7 @@ function abrirModalManutencao(m = null) {
     document.getElementById('m-id').value = m ? m.id : '';
     document.getElementById('titulo-modal-manutencao').innerText = m ? 'Editar Manutenção' : 'Registrar Manutenção';
     document.getElementById('m-titulo').value = m ? m.titulo : '';
-    document.getElementById('m-data').value = m ? m.data_servico.split('T')[0] : hoje;
+    document.getElementById('m-data').value = m ? m.data_servico.split('T')[0] : hoje();
     document.getElementById('m-valor').value = (m && Number(m.valor) > 0) ? m.valor : '';
 
     const temMo = m && Number(m.valor_mao_obra) > 0;
@@ -578,7 +580,7 @@ async function carregarFinanciamento() {
     const pct = Math.min(100, (fin.totalPago / fin.veiculo.valor_total_financiado) * 100 || 0);
     document.getElementById('parc-num').value = fin.parcelas.length + 1;
     document.getElementById('parc-valor').value = fin.veiculo.valor_parcela_base;
-    document.getElementById('parc-data').value = hoje;
+    document.getElementById('parc-data').value = hoje();
 
     const ultimasParcelas = fin.parcelas.slice(0, 3).map(p => `
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; margin-top:8px; border-top:1px solid var(--border); font-size:12.5px;">
@@ -619,7 +621,7 @@ function abrirModalPagarFixo(f) {
     document.getElementById('pf-id').value = f.id;
     document.getElementById('titulo-pagar-fixo').innerText = `Pagar: ${f.titulo}`;
     document.getElementById('pf-valor').value = f.valor_padrao;
-    document.getElementById('pf-data').value = hoje;
+    document.getElementById('pf-data').value = hoje();
 
     const boxDrive = document.getElementById('pf-box-drive');
     const btnDrive = document.getElementById('pf-btn-drive');
@@ -647,7 +649,7 @@ async function deletarFixo(id) {
 function abrirModalAbastecimento(a = null) {
     document.getElementById('a-id').value = a ? a.id : '';
     document.getElementById('titulo-modal-abast').innerText = a ? 'Editar Abastecimento' : 'Registrar Abastecimento';
-    document.getElementById('a-data').value = a ? a.data_abastecimento.split('T')[0] : hoje;
+    document.getElementById('a-data').value = a ? a.data_abastecimento.split('T')[0] : hoje();
     document.getElementById('a-valor').value = a ? a.valor : '';
     abrirModal('modal-abastecimento');
 }
