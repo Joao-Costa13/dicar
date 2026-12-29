@@ -46,7 +46,19 @@ const db = {
         if (sql.startsWith('DELETE') && sql.includes('chave = ?')) this.rateLimits.delete(params[0]);
         return [{ affectedRows: 0 }];
     },
-    consultas(trecho) { return this.chamadas.filter(c => c.sql.includes(trecho)); }
+    consultas(trecho) { return this.chamadas.filter(c => c.sql.includes(trecho)); },
+    // Conexão dedicada (transações): as consultas passam pelo mesmo handler e
+    // BEGIN/COMMIT/ROLLBACK/RELEASE aparecem em `db.chamadas`
+    async getConnection() {
+        const registrar = (sql) => { this.chamadas.push({ sql, params: [] }); };
+        return {
+            query: (sql, params) => this.query(sql, params),
+            beginTransaction: async () => registrar('BEGIN'),
+            commit: async () => registrar('COMMIT'),
+            rollback: async () => registrar('ROLLBACK'),
+            release: () => registrar('RELEASE')
+        };
+    }
 };
 const dbPath = require.resolve('../api/config/db.js');
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: db };

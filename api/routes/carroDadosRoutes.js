@@ -79,20 +79,40 @@ router.post('/:veiculoId/pendencias/:pendenciaId/concluir', async (req, res) => 
     // Os dados do serviço só são exigidos quando a pendência vai para o histórico
     const servico = salvarHistorico ? aplicar(camposServico, body) : null;
 
-    const [pRows] = await db.query('SELECT * FROM pendencias WHERE id = ? AND veiculo_id = ?', [req.params.pendenciaId, req.params.veiculoId]);
-    if (pRows.length === 0) return res.status(404).json({ erro: 'Pendência não encontrada.' });
+    // Transação: a manutenção só é gravada se a pendência for apagada, e vice-versa.
+    // O FOR UPDATE trava a pendência: uma segunda conclusão em paralelo (clique duplo)
+    // espera esta terminar, não a encontra mais e responde 404, sem duplicar o histórico.
+    const conn = await db.getConnection();
+    try {
+        await conn.beginTransaction();
 
-    const item = pRows[0];
-    if (servico) {
-        const { data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = servico;
-        await db.query(
-            'INSERT INTO manutencoes (veiculo_id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [req.params.veiculoId, item.titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante]
+        const [pRows] = await conn.query(
+            'SELECT * FROM pendencias WHERE id = ? AND veiculo_id = ? FOR UPDATE',
+            [req.params.pendenciaId, req.params.veiculoId]
         );
-    }
+        if (pRows.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ erro: 'Pendência não encontrada.' });
+        }
 
-    await db.query('DELETE FROM pendencias WHERE id = ?', [item.id]);
-    res.json({ mensagem: 'Concluído!' });
+        const item = pRows[0];
+        if (servico) {
+            const { data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante } = servico;
+            await conn.query(
+                'INSERT INTO manutencoes (veiculo_id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [req.params.veiculoId, item.titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante]
+            );
+        }
+
+        await conn.query('DELETE FROM pendencias WHERE id = ?', [item.id]);
+        await conn.commit();
+        res.json({ mensagem: 'Concluído!' });
+    } catch (err) {
+        await conn.rollback();
+        throw err;
+    } finally {
+        conn.release();
+    }
 });
 
 router.delete('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
