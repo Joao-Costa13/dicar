@@ -5,7 +5,9 @@ const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
 const { r, aplicar, validar } = require('../validacao');
 const { registrarKm } = require('../hodometro');
 const { calcularConsumo } = require('../consumo');
-const { calcularLembretes } = require('../lembretes');
+const { calcularLembretes, hojeNoBrasil } = require('../lembretes');
+const { montarRelatorio } = require('../relatorio');
+const { gerarExtratoCsv } = require('../extrato');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -141,6 +143,67 @@ router.delete('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
         return res.status(404).json({ erro: 'Pendência não encontrada.' });
     }
     res.json({ mensagem: 'Pendência removida.' });
+});
+
+// ==================== RELATÓRIO ANUAL ====================
+// Gastos do ano por mês e por categoria (ver api/relatorio.js). Mesmas regras do resumo do mês:
+// fixos pelo mês de referência do pagamento; o resto pela data em que aconteceu.
+router.get('/:veiculoId/relatorio/:ano', async (req, res) => {
+    const { veiculoId } = req.params;
+    const ano = r.inteiro(2000, 2100)(req.params.ano, 'ano');
+    const inicio = `${ano}-01-01`;
+    const fim = `${ano + 1}-01-01`;
+
+    const [linhas] = await db.query(
+        `SELECT 'combustivel' AS categoria, DATE_FORMAT(data_abastecimento, '%Y-%m') AS mes, SUM(valor) AS total
+           FROM abastecimentos WHERE veiculo_id = ? AND data_abastecimento >= ? AND data_abastecimento < ?
+           GROUP BY mes
+         UNION ALL
+         SELECT 'fixos', pf.mes_ano, SUM(pf.valor_pago)
+           FROM pagamentos_fixos pf JOIN despesas_fixas df ON df.id = pf.despesa_fixa_id
+           WHERE df.veiculo_id = ? AND pf.mes_ano >= ? AND pf.mes_ano <= ?
+           GROUP BY pf.mes_ano
+         UNION ALL
+         SELECT 'manutencoes', DATE_FORMAT(data_servico, '%Y-%m'), SUM(valor + COALESCE(valor_mao_obra, 0))
+           FROM manutencoes WHERE veiculo_id = ? AND data_servico >= ? AND data_servico < ?
+           GROUP BY DATE_FORMAT(data_servico, '%Y-%m')
+         UNION ALL
+         SELECT 'parcelas', DATE_FORMAT(data_pagamento, '%Y-%m'), SUM(valor_pago)
+           FROM parcelas_pagas WHERE veiculo_id = ? AND data_pagamento >= ? AND data_pagamento < ?
+           GROUP BY DATE_FORMAT(data_pagamento, '%Y-%m')`,
+        [veiculoId, inicio, fim, veiculoId, `${ano}-01`, `${ano}-12`, veiculoId, inicio, fim, veiculoId, inicio, fim]
+    );
+    const [[km]] = await db.query(
+        'SELECT MIN(km) AS min, MAX(km) AS max FROM abastecimentos WHERE veiculo_id = ? AND km IS NOT NULL AND data_abastecimento >= ? AND data_abastecimento < ?',
+        [veiculoId, inicio, fim]
+    );
+
+    res.json(montarRelatorio(ano, linhas, km, hojeNoBrasil()));
+});
+
+// ==================== EXTRATO CSV ====================
+// Todo o histórico do veículo num CSV para o Excel brasileiro (ver api/extrato.js)
+router.get('/:veiculoId/extrato.csv', async (req, res) => {
+    const { veiculoId } = req.params;
+    const [[manutencoes], [abastecimentos], [pagamentosFixos], [parcelas]] = await Promise.all([
+        db.query('SELECT id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante FROM manutencoes WHERE veiculo_id = ?', [veiculoId]),
+        db.query('SELECT id, data_abastecimento, valor, km, litros, tanque_cheio FROM abastecimentos WHERE veiculo_id = ?', [veiculoId]),
+        db.query(
+            `SELECT pf.id, pf.mes_ano, pf.valor_pago, pf.data_pagamento, df.titulo, df.link_pasta_drive
+               FROM pagamentos_fixos pf JOIN despesas_fixas df ON df.id = pf.despesa_fixa_id
+              WHERE df.veiculo_id = ?`,
+            [veiculoId]
+        ),
+        db.query('SELECT id, numero_parcela, valor_pago, data_pagamento, observacao FROM parcelas_pagas WHERE veiculo_id = ?', [veiculoId])
+    ]);
+
+    const csv = gerarExtratoCsv({ manutencoes, abastecimentos, pagamentosFixos, parcelas, parcelasTotais: req.veiculo.parcelas_totais });
+    // Nome do arquivo só com letras/números do modelo (o cabeçalho não aceita qualquer caractere)
+    const modelo = String(req.veiculo.modelo).normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'veiculo';
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition', `attachment; filename="dicar-extrato-${modelo}-${hojeNoBrasil()}.csv"`);
+    res.send(csv);
 });
 
 // ==================== LEMBRETES ====================
