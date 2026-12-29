@@ -1,9 +1,8 @@
 name: CI
 
+# Roda em push de qualquer branch (inclusive as que têm PR aberto)
 on:
   push:
-    branches: [main]
-  pull_request:
 
 jobs:
   testes:
