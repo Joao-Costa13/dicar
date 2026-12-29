@@ -191,6 +191,35 @@ router.get('/:veiculoId/custos/:mesAno', async (req, res) => {
     res.json({ fixos, abastecimentos });
 });
 
+// Total gasto no mês, somando todas as categorias. Fixos contam pelo mês de referência do
+// pagamento (como na aba Custos); o resto, pela data em que aconteceu.
+router.get('/:veiculoId/resumo/:mesAno', async (req, res) => {
+    const { veiculoId } = req.params;
+    const mesAno = r.mesAno()(req.params.mesAno, 'mês');
+    const [ano, mes] = mesAno.split('-').map(Number);
+    const inicio = `${mesAno}-01`;
+    const fim = mes === 12 ? `${ano + 1}-01-01` : `${ano}-${String(mes + 1).padStart(2, '0')}-01`;
+
+    const [[linha]] = await db.query(
+        `SELECT
+            (SELECT COALESCE(SUM(valor), 0) FROM abastecimentos
+              WHERE veiculo_id = ? AND data_abastecimento >= ? AND data_abastecimento < ?) AS combustivel,
+            (SELECT COALESCE(SUM(pf.valor_pago), 0) FROM pagamentos_fixos pf
+              JOIN despesas_fixas df ON df.id = pf.despesa_fixa_id
+              WHERE df.veiculo_id = ? AND pf.mes_ano = ?) AS fixos,
+            (SELECT COALESCE(SUM(valor + COALESCE(valor_mao_obra, 0)), 0) FROM manutencoes
+              WHERE veiculo_id = ? AND data_servico >= ? AND data_servico < ?) AS manutencoes,
+            (SELECT COALESCE(SUM(valor_pago), 0) FROM parcelas_pagas
+              WHERE veiculo_id = ? AND data_pagamento >= ? AND data_pagamento < ?) AS parcelas`,
+        [veiculoId, inicio, fim, veiculoId, mesAno, veiculoId, inicio, fim, veiculoId, inicio, fim]
+    );
+
+    // DECIMAL chega como texto do mysql2
+    const categorias = Object.fromEntries(Object.entries(linha).map(([nome, valor]) => [nome, Number(valor)]));
+    const total = Math.round(Object.values(categorias).reduce((a, b) => a + b, 0) * 100) / 100;
+    res.json({ mes: mesAno, total, categorias });
+});
+
 router.post('/:veiculoId/fixos', validar(schemaFixo), async (req, res) => {
     const { titulo, valor_padrao, dia_vencimento, link_pasta_drive } = req.dados;
     await db.query(

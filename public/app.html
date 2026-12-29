@@ -42,8 +42,9 @@
         <div class="hero-card">
             <div class="hero-top">
                 <div>
-                    <small>Gasto acumulado no mês</small>
+                    <small id="hero-gasto-rotulo">Gastos deste mês</small>
                     <h2 id="hero-gasto-mes">R$ 0,00</h2>
+                    <span class="hero-detalhe" id="hero-gasto-detalhe"></span>
                 </div>
                 <span class="hero-pill" id="hero-contador">0 pendências</span>
             </div>
@@ -567,6 +568,30 @@ async function carregarTudo() {
     await Promise.all([carregarPendencias(), carregarManutencoes(), carregarFinanciamento(), carregarCustos()]);
 }
 
+// ==================== RESUMO DO MÊS (card do Início) ====================
+// Sempre o mês atual, independente do mês escolhido na aba Custos
+async function carregarResumo() {
+    const mes = hoje().slice(0, 7);
+    const resumo = await api(`/api/dados/${veiculoAtivoId}/resumo/${mes}`);
+    const [ano, numeroMes] = mes.split('-').map(Number);
+    const nomeMes = new Date(ano, numeroMes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+
+    document.getElementById('hero-gasto-rotulo').innerText = `Gastos de ${nomeMes}`;
+    document.getElementById('hero-gasto-mes').innerText = moeda(resumo.total);
+    const nomes = { combustivel: 'Combustível', fixos: 'Fixos', manutencoes: 'Manutenção', parcelas: 'Parcelas' };
+    document.getElementById('hero-gasto-detalhe').innerText = Object.entries(resumo.categorias)
+        .filter(([, valor]) => valor > 0)
+        .map(([nome, valor]) => `${nomes[nome]} ${moeda(valor)}`)
+        .join(' · ');
+}
+
+// Várias listas mudam ao mesmo tempo (ex.: carregarTudo); o resumo é buscado uma vez só
+let resumoAgendado = null;
+function atualizarResumo() {
+    clearTimeout(resumoAgendado);
+    resumoAgendado = setTimeout(carregarResumo, 50);
+}
+
 // ==================== PENDÊNCIAS ====================
 function abrirModalPendencia(id = null) {
     const item = buscar(registros.pendencias, id);
@@ -670,6 +695,7 @@ async function deletarManutencao(id) {
 async function carregarManutencoes() {
     const lista = await api(`/api/dados/${veiculoAtivoId}/manutencoes`);
     guardar(registros.manutencoes, lista);
+    atualizarResumo();
     const renderItem = (m) => {
         const total = Number(m.valor || 0) + Number(m.valor_mao_obra || 0);
         const proxTxt = [
@@ -722,6 +748,7 @@ function abrirModalParcela() {
 async function carregarFinanciamento() {
     const fin = await api(`/api/veiculos/${veiculoAtivoId}/financiamento`);
     financiamentoAtual = fin;
+    atualizarResumo();
     const box = document.getElementById('box-financiamento');
     if (!fin.veiculo.financiado) { box.innerHTML = ''; return; }
     const pct = Math.min(100, (fin.totalPago / fin.veiculo.valor_total_financiado) * 100 || 0);
@@ -814,10 +841,9 @@ async function carregarCustos() {
     const dados = await api(`/api/dados/${veiculoAtivoId}/custos/${mes}`);
     guardar(registros.fixos, dados.fixos);
     guardar(registros.abastecimentos, dados.abastecimentos);
+    atualizarResumo();
 
-    let totalFixosPagos = 0;
     document.getElementById('lista-fixos').innerHTML = dados.fixos.map(f => {
-        if (f.pagamento_id) totalFixosPagos += Number(f.valor_pago);
         return `
         <div class="item-card">
             <div class="item-main">
@@ -841,7 +867,6 @@ async function carregarCustos() {
 
     const totalGas = dados.abastecimentos.reduce((acc, a) => acc + Number(a.valor), 0);
     document.getElementById('total-gasolina').innerText = moeda(totalGas);
-    document.getElementById('hero-gasto-mes').innerText = moeda(totalFixosPagos + totalGas);
 
     document.getElementById('lista-abastecimentos').innerHTML = dados.abastecimentos.map(a => `
         <div class="item-card">
