@@ -62,3 +62,18 @@ test('B4: próxima parcela é o maior número pago + 1, mesmo com buraco no meio
     // Pagas 1, 2, 4 e 5 (a 3 foi apagada): contar daria 5, que já existe
     assert.equal(proximaParcela([{ numero_parcela: 5 }, { numero_parcela: 4 }, { numero_parcela: 2 }, { numero_parcela: 1 }]), 6);
 });
+
+// ==================== Microtexto ====================
+const { contarPendencias, nomePrioridade } = require('../public/js/util.js');
+
+test('UX: contagem de pendências no singular e no plural', () => {
+    assert.equal(contarPendencias(0), 'Nenhuma pendência');
+    assert.equal(contarPendencias(1), '1 pendência');
+    assert.equal(contarPendencias(4), '4 pendências');
+});
+
+test('UX: prioridade aparece com acento e sem caixa alta', () => {
+    assert.equal(nomePrioridade('MEDIA'), 'Média');
+    assert.equal(nomePrioridade('ALTA'), 'Alta');
+    assert.equal(nomePrioridade('BAIXA'), 'Baixa');
+});

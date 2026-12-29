@@ -24,7 +24,7 @@
         </div>
     </div>
     <div style="display:flex; gap:8px;">
-        <button class="icon-btn" title="Editar carro atual" aria-label="Editar carro atual" onclick="editarVeiculoAtual()">
+        <button class="icon-btn" data-precisa-veiculo title="Editar carro atual" aria-label="Editar carro atual" onclick="editarVeiculoAtual()">
             <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
         <button class="icon-btn" title="Adicionar carro" aria-label="Adicionar carro" onclick="abrirModalVeiculo()">
@@ -37,6 +37,14 @@
 </header>
 
 <main class="container">
+    <!-- Mostrado só enquanto o usuário não tem nenhum veículo -->
+    <section id="sem-veiculo" aria-labelledby="sem-veiculo-titulo">
+        <img src="/img/icon-192.png" alt="" width="72" height="72">
+        <h2 id="sem-veiculo-titulo">Boas-vindas ao DiCar!</h2>
+        <p>Cadastre seu carro para começar a registrar pendências, manutenções e gastos.</p>
+        <button type="button" class="btn btn-primary" onclick="abrirModalVeiculo()">Cadastrar meu carro</button>
+    </section>
+
     <!-- ABA 1: INÍCIO -->
     <section id="tab-inicio" class="tab-view active">
         <div class="hero-card">
@@ -517,9 +525,13 @@ function moeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'curr
 async function iniciar() {
     veiculosLista = await api('/api/veiculos');
     const sel = document.getElementById('select-veiculo');
-    if (veiculosLista.length === 0) {
-        sel.innerHTML = '<option>Adicionar veículo</option>';
-        abrirModalVeiculo();
+    // Sem veículo: mostra as boas-vindas no lugar das abas (o CSS cuida do resto)
+    const semVeiculo = veiculosLista.length === 0;
+    document.body.classList.toggle('sem-veiculo', semVeiculo);
+    if (semVeiculo) {
+        sel.innerHTML = '';
+        veiculoAtivoId = null;
+        localStorage.removeItem('dicar_veiculo_id');
         return;
     }
     if (!veiculosLista.some(v => v.id == veiculoAtivoId)) {
@@ -563,9 +575,26 @@ function trocarVeiculo(id) {
     carregarTudo();
 }
 
+// Esqueleto exibido nas listas enquanto os dados chegam (ao abrir o app e ao trocar de carro)
+const LISTAS = ['hero-lista', 'lista-pendencias', 'lista-ultimas-manutencoes', 'lista-historico', 'lista-fixos', 'lista-abastecimentos'];
+const ESQUELETO = '<div class="carregando" aria-hidden="true"><span></span><span></span></div>';
+
 async function carregarTudo() {
     if (!veiculoAtivoId) return;
-    await Promise.all([carregarPendencias(), carregarManutencoes(), carregarFinanciamento(), carregarCustos()]);
+    const principal = document.querySelector('main');
+    LISTAS.forEach(id => { document.getElementById(id).innerHTML = ESQUELETO; });
+    principal.setAttribute('aria-busy', 'true');
+    try {
+        await Promise.all([carregarPendencias(), carregarManutencoes(), carregarFinanciamento(), carregarCustos()]);
+    } finally {
+        principal.removeAttribute('aria-busy');
+    }
+}
+
+// Lista vazia com uma ação para sair dela, em vez de só um texto. Textos e ações são constantes do código.
+function estadoVazio(texto, acao = null) {
+    const botao = acao ? `<button type="button" class="link-btn" onclick="${acao.onclick}">${acao.texto}</button>` : '';
+    return `<div class="estado-vazio"><p>${texto}</p>${botao}</div>`;
 }
 
 // ==================== RESUMO DO MÊS (card do Início) ====================
@@ -611,20 +640,20 @@ async function deletarPendencia(id) {
 async function carregarPendencias() {
     const lista = await api(`/api/dados/${veiculoAtivoId}/pendencias`);
     guardar(registros.pendencias, lista);
-    document.getElementById('hero-contador').innerText = `${lista.length} pendência(s)`;
+    document.getElementById('hero-contador').innerText = contarPendencias(lista.length);
 
     const top3 = lista.slice(0, 3);
     document.getElementById('hero-lista').innerHTML = top3.length ? top3.map(p => `
         <div class="hero-item">
-            <div><strong>${esc(p.titulo)}</strong><span>Prioridade ${esc(p.prioridade)}</span></div>
+            <div><strong>${esc(p.titulo)}</strong><span>Prioridade ${esc(nomePrioridade(p.prioridade).toLowerCase())}</span></div>
             <button class="hero-ok-btn" onclick="abrirConcluir(${p.id})">Concluir</button>
         </div>
-    `).join('') : '<p style="font-size:13.5px; opacity:0.85;">Nenhuma pendência pendente no momento.</p>';
+    `).join('') : '<p style="font-size:13.5px; opacity:0.85;">Nenhuma pendência no momento. Tudo em dia!</p>';
 
     document.getElementById('lista-pendencias').innerHTML = lista.length ? lista.map(p => `
         <div class="item-card">
             <div class="item-main">
-                <span class="badge badge-${esc(p.prioridade)}">${esc(p.prioridade)}</span>
+                <span class="badge badge-${esc(p.prioridade)}">${esc(nomePrioridade(p.prioridade))}</span>
                 <h4 style="margin-top:6px;">${esc(p.titulo)}</h4>
             </div>
             <div class="item-right">
@@ -635,7 +664,7 @@ async function carregarPendencias() {
                 </div>
             </div>
         </div>
-    `).join('') : '<p style="color:var(--text-sec); font-size:14px;">Tudo em dia por aqui.</p>';
+    `).join('') : estadoVazio('Nada pendente por aqui. Anote o que o carro precisa para não esquecer.', { texto: '+ Nova pendência', onclick: 'abrirModalPendencia()' });
 }
 
 function abrirConcluir(id) {
@@ -723,8 +752,8 @@ async function carregarManutencoes() {
             </div>
         </div>`;
     };
-    document.getElementById('lista-ultimas-manutencoes').innerHTML = lista.slice(0, 3).map(renderItem).join('') || '<p style="color:var(--text-sec); font-size:14px;">Nenhum serviço registrado.</p>';
-    document.getElementById('lista-historico').innerHTML = lista.map(renderItem).join('') || '<p style="color:var(--text-sec); font-size:14px;">Histórico vazio.</p>';
+    document.getElementById('lista-ultimas-manutencoes').innerHTML = lista.slice(0, 3).map(renderItem).join('') || estadoVazio('Nenhum serviço registrado ainda.', { texto: '+ Registrar manutenção', onclick: 'abrirModalManutencao()' });
+    document.getElementById('lista-historico').innerHTML = lista.map(renderItem).join('') || estadoVazio('O histórico de serviços do carro aparece aqui.', { texto: '+ Registrar manutenção', onclick: 'abrirModalManutencao()' });
 }
 
 // ==================== FINANCIAMENTO & CUSTOS ====================
@@ -863,7 +892,7 @@ async function carregarCustos() {
                 </div>
             </div>
         </div>`;
-    }).join('') || '<p style="color:var(--text-sec); font-size:13.5px;">Nenhuma despesa fixa cadastrada.</p>';
+    }).join('') || estadoVazio('Seguro, IPVA, estacionamento: cadastre o que se repete todo mês.', { texto: '+ Nova despesa fixa', onclick: 'abrirModalFixo()' });
 
     const totalGas = dados.abastecimentos.reduce((acc, a) => acc + Number(a.valor), 0);
     document.getElementById('total-gasolina').innerText = moeda(totalGas);
@@ -881,7 +910,7 @@ async function carregarCustos() {
                     <button class="mini-icon-btn del" title="Excluir" aria-label="Excluir" onclick="deletarAbastecimento(${a.id})">${svgDel}</button>
                 </div>
             </div>
-        </div>`).join('') || '<p style="color:var(--text-sec); font-size:13.5px;">Sem abastecimentos neste mês.</p>';
+        </div>`).join('') || estadoVazio('Nenhum abastecimento neste mês.', { texto: '+ Registrar abastecimento', onclick: 'abrirModalAbastecimento()' });
 }
 
 // ==================== SUBMITS DOS FORMULÁRIOS ====================

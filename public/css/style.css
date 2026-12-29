@@ -316,12 +316,43 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 .check-box-row input { width: 18px; height: 18px; accent-color: var(--primary); }
 
 .hidden { display: none !important; }
+
+/* Esqueleto de carregamento */
+.carregando span {
+    display: block;
+    height: 64px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #EEF2F6 25%, #F8FAFC 50%, #EEF2F6 75%);
+    background-size: 200% 100%;
+    animation: brilho 1.2s ease-in-out infinite;
+}
+.hero-card .carregando span { height: 52px; background: rgba(255, 255, 255, 0.14); }
+@keyframes brilho { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Lista vazia com ação */
+.estado-vazio { text-align: center; padding: 22px 16px; margin-bottom: 12px; background: var(--surface); border: 1.5px dashed #DCE3EC; border-radius: 20px; }
+.estado-vazio p { color: var(--text-sec); font-size: 14px; margin-bottom: 8px; line-height: 1.45; }
+.estado-vazio .link-btn { font-size: 13.5px; }
+
+/* Boas-vindas sem veículo: some com as abas e o que depende de um carro selecionado */
+#sem-veiculo { display: none; text-align: center; background: var(--surface); border-radius: 26px; padding: 36px 24px; margin-top: 12px; box-shadow: var(--shadow); }
+#sem-veiculo img { border-radius: 20px; margin-bottom: 14px; }
+#sem-veiculo h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+#sem-veiculo p { color: var(--text-sec); font-size: 14.5px; line-height: 1.5; margin: 0 auto 20px; max-width: 340px; }
+#sem-veiculo .btn { max-width: 280px; }
+body.sem-veiculo #sem-veiculo { display: block; }
+body.sem-veiculo .tab-view,
+body.sem-veiculo .bottom-nav,
+body.sem-veiculo .car-select-wrap,
+body.sem-veiculo [data-precisa-veiculo] { display: none !important; }
 .tab-view { display: none; }
 .tab-view.active { display: block; }
 
 /* Desktop Responsivo */
 @media (min-width: 768px) {
     body:not(.auth-body) { padding-bottom: 30px; padding-left: 230px; }
+    body.sem-veiculo { padding-left: 0; }
     .bottom-nav {
         top: 0;
         bottom: 0;

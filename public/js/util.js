@@ -34,6 +34,18 @@ function proximaParcela(parcelas) {
     return parcelas.reduce((maior, p) => Math.max(maior, Number(p.numero_parcela) || 0), 0) + 1;
 }
 
+// "Nenhuma pendência", "1 pendência", "3 pendências" (antes: "0 pendência(s)")
+function contarPendencias(n) {
+    if (n === 0) return 'Nenhuma pendência';
+    return n === 1 ? '1 pendência' : `${n} pendências`;
+}
+
+// O banco guarda ALTA/MEDIA/BAIXA; a tela mostra com acento e sem caixa alta
+const NOMES_PRIORIDADE = { ALTA: 'Alta', MEDIA: 'Média', BAIXA: 'Baixa' };
+function nomePrioridade(prioridade) {
+    return NOMES_PRIORIDADE[prioridade] || prioridade;
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela };
+    module.exports = { dataLocalISO, esc, urlSegura, proximaParcela, contarPendencias, nomePrioridade };
 }

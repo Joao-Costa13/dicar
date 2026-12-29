@@ -109,3 +109,11 @@ test('UX: o app não usa os diálogos nativos do navegador (confirm/alert/prompt
     assert.doesNotMatch(html, /[^.\w](confirm|alert|prompt)\(/);
     assert.ok(html.includes('id="modal-confirmar"'));
 });
+
+// ==================== Estados de carregamento e vazio ====================
+test('UX: listas têm estado vazio com ação e o app tem boas-vindas sem veículo', () => {
+    const html = ler('app.html');
+    assert.ok((html.match(/estadoVazio\('/g) || []).length >= 5);
+    assert.ok(html.includes('id="sem-veiculo"'));
+    assert.doesNotMatch(html, /pendência\(s\)|Nenhuma pendência pendente|<option>Adicionar veículo<\/option>/);
+});
