@@ -26,8 +26,9 @@ app.get('/api/health', (req, res) => res.json({ status: 'DiCar API online' }));
 // Qualquer rota /api desconhecida responde JSON, não a página HTML padrão do Express
 app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));
 
-// Tratamento central de erros: a API sempre responde JSON e nunca expõe stack trace
-app.use((err, req, res, next) => {
+// Tratamento central de erros: a API sempre responde JSON e nunca expõe stack trace.
+// O Express só reconhece o handler de erro com 4 parâmetros, por isso o _next.
+app.use((err, req, res, _next) => {
     if (err instanceof ErroValidacao) {
         return res.status(400).json({ erro: err.message });
     }

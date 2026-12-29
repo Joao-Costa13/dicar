@@ -127,7 +127,7 @@ test('S2: desfazer pagamento filtra pelo veículo e responde 404 quando não é 
 
 // ==================== Rotas de veículos ====================
 test('alterar e excluir veículo sempre filtram pelo usuário do token', async () => {
-    db.responder((sql) => [{ affectedRows: 0 }]);
+    db.responder(() => [{ affectedRows: 0 }]);
     const token = tokenDe(USUARIO);
 
     await chamar('PUT', '/api/veiculos/999', { token, body: { modelo: 'X', ano: 2020 } });
