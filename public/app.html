@@ -348,6 +348,14 @@
     </div>
 </div>
 
+<!-- Caixa de mensagem (erros e avisos) -->
+<div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
+    <div class="modal" style="border-radius:24px; max-width:360px; text-align:center;">
+        <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('msg-modal').classList.remove('open')">OK</button>
+    </div>
+</div>
+
 <script>
 const token = localStorage.getItem('dicar_token');
 if (!token) window.location.href = '/index.html';
@@ -379,11 +387,52 @@ const svgDel = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stro
 async function api(url, method = 'GET', body = null) {
     const opts = { method, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } };
     if (body) opts.body = JSON.stringify(body);
-    const res = await fetch(url, opts);
-    if (res.status === 401 || res.status === 403) sair();
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.erro || 'Erro');
+
+    let res;
+    try {
+        res = await fetch(url, opts);
+    } catch {
+        throw new Error('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
+    }
+    if (res.status === 401 || res.status === 403) {
+        sair();
+        // Silencioso: a página já está indo para o login, não há o que mostrar
+        throw Object.assign(new Error('Sessão expirada.'), { silencioso: true });
+    }
+    const ehJson = (res.headers.get('content-type') || '').includes('application/json');
+    const data = ehJson ? await res.json() : null;
+    if (!res.ok) throw new Error((data && data.erro) || 'Erro inesperado. Tente novamente em instantes.');
     return data;
+}
+
+function mostrarAviso(texto) {
+    document.getElementById('msg-texto').innerText = texto;
+    document.getElementById('msg-modal').classList.add('open');
+}
+
+// Qualquer erro não tratado (carregar listas, excluir etc.) aparece para o usuário em vez de sumir no console
+window.addEventListener('unhandledrejection', (e) => {
+    e.preventDefault();
+    if (!(e.reason && e.reason.silencioso)) mostrarAviso((e.reason && e.reason.message) || 'Erro inesperado.');
+});
+
+// Envio de formulário: trava o botão enquanto a requisição está em andamento (evita registro
+// duplicado por clique duplo) e mostra o erro sem fechar o modal, para o usuário corrigir.
+function aoEnviar(formId, acao) {
+    const form = document.getElementById(formId);
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const botao = form.querySelector('button[type="submit"]');
+        if (botao.disabled) return;
+        botao.disabled = true;
+        try {
+            await acao();
+        } catch (err) {
+            if (!err.silencioso) mostrarAviso(err.message);
+        } finally {
+            botao.disabled = false;
+        }
+    };
 }
 
 function sair() { localStorage.clear(); window.location.href = '/index.html'; }
@@ -737,8 +786,7 @@ async function carregarCustos() {
 }
 
 // ==================== SUBMITS DOS FORMULÁRIOS ====================
-document.getElementById('form-veiculo').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-veiculo', async () => {
     const id = document.getElementById('v-id').value;
     const payload = {
         modelo: document.getElementById('v-modelo').value,
@@ -752,13 +800,14 @@ document.getElementById('form-veiculo').onsubmit = async (e) => {
         await api(`/api/veiculos/${id}`, 'PUT', payload);
     } else {
         const res = await api('/api/veiculos', 'POST', payload);
+        // O carro recém-criado vira o selecionado (antes só ia para o localStorage e o select ficava no antigo)
+        veiculoAtivoId = res.id;
         localStorage.setItem('dicar_veiculo_id', res.id);
     }
     fecharModais(); iniciar();
-};
+});
 
-document.getElementById('form-pendencia').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-pendencia', async () => {
     const id = document.getElementById('p-id').value;
     const payload = {
         titulo: document.getElementById('p-titulo').value,
@@ -767,10 +816,9 @@ document.getElementById('form-pendencia').onsubmit = async (e) => {
     if (id) await api(`/api/dados/${veiculoAtivoId}/pendencias/${id}`, 'PUT', payload);
     else await api(`/api/dados/${veiculoAtivoId}/pendencias`, 'POST', payload);
     fecharModais(); carregarPendencias();
-};
+});
 
-document.getElementById('form-concluir').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-concluir', async () => {
     const id = document.getElementById('conc-id').value;
     const temMo = document.getElementById('conc-tem-mo').checked;
     const temProx = document.getElementById('conc-tem-prox').checked;
@@ -785,10 +833,9 @@ document.getElementById('form-concluir').onsubmit = async (e) => {
         link_comprovante: document.getElementById('conc-link').value || null
     });
     fecharModais(); carregarPendencias(); carregarManutencoes();
-};
+});
 
-document.getElementById('form-manutencao').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-manutencao', async () => {
     const id = document.getElementById('m-id').value;
     const temMo = document.getElementById('m-tem-mo').checked;
     const temProx = document.getElementById('m-tem-prox').checked;
@@ -805,22 +852,18 @@ document.getElementById('form-manutencao').onsubmit = async (e) => {
     if (id) await api(`/api/dados/${veiculoAtivoId}/manutencoes/${id}`, 'PUT', payload);
     else await api(`/api/dados/${veiculoAtivoId}/manutencoes`, 'POST', payload);
     fecharModais(); carregarManutencoes();
-};
+});
 
-document.getElementById('form-parcela').onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-        await api(`/api/veiculos/${veiculoAtivoId}/parcelas`, 'POST', {
-            numero_parcela: document.getElementById('parc-num').value,
-            valor_pago: document.getElementById('parc-valor').value,
-            data_pagamento: document.getElementById('parc-data').value
-        });
-        fecharModais(); carregarFinanciamento();
-    } catch (err) { alert(err.message); }
-};
+aoEnviar('form-parcela', async () => {
+    await api(`/api/veiculos/${veiculoAtivoId}/parcelas`, 'POST', {
+        numero_parcela: document.getElementById('parc-num').value,
+        valor_pago: document.getElementById('parc-valor').value,
+        data_pagamento: document.getElementById('parc-data').value
+    });
+    fecharModais(); carregarFinanciamento();
+});
 
-document.getElementById('form-fixo').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-fixo', async () => {
     const id = document.getElementById('f-id').value;
     const payload = {
         titulo: document.getElementById('f-titulo').value,
@@ -831,10 +874,9 @@ document.getElementById('form-fixo').onsubmit = async (e) => {
     if (id) await api(`/api/dados/${veiculoAtivoId}/fixos/${id}`, 'PUT', payload);
     else await api(`/api/dados/${veiculoAtivoId}/fixos`, 'POST', payload);
     fecharModais(); carregarCustos();
-};
+});
 
-document.getElementById('form-pagar-fixo').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-pagar-fixo', async () => {
     const fixoId = document.getElementById('pf-id').value;
     await api(`/api/dados/${veiculoAtivoId}/fixos/${fixoId}/pagar`, 'POST', {
         mes_ano: document.getElementById('filtro-mes').value,
@@ -842,10 +884,9 @@ document.getElementById('form-pagar-fixo').onsubmit = async (e) => {
         data_pagamento: document.getElementById('pf-data').value
     });
     fecharModais(); carregarCustos();
-};
+});
 
-document.getElementById('form-abastecimento').onsubmit = async (e) => {
-    e.preventDefault();
+aoEnviar('form-abastecimento', async () => {
     const id = document.getElementById('a-id').value;
     const payload = {
         data_abastecimento: document.getElementById('a-data').value,
@@ -854,7 +895,7 @@ document.getElementById('form-abastecimento').onsubmit = async (e) => {
     if (id) await api(`/api/dados/${veiculoAtivoId}/abastecimentos/${id}`, 'PUT', payload);
     else await api(`/api/dados/${veiculoAtivoId}/abastecimentos`, 'POST', payload);
     fecharModais(); carregarCustos();
-};
+});
 
 iniciar();
 </script>

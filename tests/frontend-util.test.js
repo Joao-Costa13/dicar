@@ -43,3 +43,12 @@ test('B1: app.html não passa objetos em JSON dentro de onclick', () => {
     assert.doesNotMatch(html, /onclick='[^']*JSON\.stringify/);
     assert.doesNotMatch(html, /onclick="[^"]*JSON\.stringify/);
 });
+
+// ==================== B3: formulários ====================
+test('B3: todo formulário do app.html passa por aoEnviar() e não sobra alert()', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../public/app.html'), 'utf8');
+    const forms = [...html.matchAll(/<form id="([a-z-]+)"/g)].map(m => m[1]);
+    assert.ok(forms.length >= 8);
+    for (const id of forms) assert.ok(html.includes(`aoEnviar('${id}'`), `${id} sem aoEnviar()`);
+    assert.doesNotMatch(html, /\balert\(/);
+});
