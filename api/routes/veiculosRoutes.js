@@ -14,6 +14,7 @@ router.param('veiculoId', exigirDonoVeiculo);
 const schemaVeiculo = {
     modelo: r.texto(100),
     ano: r.inteiro(1900, new Date().getFullYear() + 1),
+    km_atual: r.inteiro(0, 9999999, { padrao: null }),
     financiado: r.booleano(),
     valor_total_financiado: r.dinheiro({ padrao: 0 }),
     valor_parcela_base: r.dinheiro({ padrao: 0 }),
@@ -37,12 +38,12 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', validar(schemaVeiculo), async (req, res) => {
-    const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
+    const { modelo, ano, km_atual, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
 
     try {
         const [result] = await db.query(
-            'INSERT INTO veiculos (usuario_id, modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [req.usuarioId, modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais]
+            'INSERT INTO veiculos (usuario_id, modelo, ano, km_atual, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [req.usuarioId, modelo, ano, km_atual, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais]
         );
         res.status(201).json({ id: result.insertId, mensagem: 'Veículo cadastrado!' });
     } catch (err) {
@@ -51,11 +52,11 @@ router.post('/', validar(schemaVeiculo), async (req, res) => {
 });
 
 router.put('/:id', validar(schemaVeiculo), async (req, res) => {
-    const { modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
+    const { modelo, ano, km_atual, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais } = req.dados;
     try {
         const [result] = await db.query(
-            'UPDATE veiculos SET modelo = ?, ano = ?, financiado = ?, valor_total_financiado = ?, valor_parcela_base = ?, parcelas_totais = ? WHERE id = ? AND usuario_id = ?',
-            [modelo, ano, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais, req.params.id, req.usuarioId]
+            'UPDATE veiculos SET modelo = ?, ano = ?, km_atual = ?, financiado = ?, valor_total_financiado = ?, valor_parcela_base = ?, parcelas_totais = ? WHERE id = ? AND usuario_id = ?',
+            [modelo, ano, km_atual, financiado, valor_total_financiado, valor_parcela_base, parcelas_totais, req.params.id, req.usuarioId]
         );
         if (result.affectedRows === 0) {
             // 0 linhas pode ser "mesmos valores": só é 404 se o veículo não for deste usuário
@@ -76,6 +77,12 @@ router.delete('/:id', async (req, res) => {
     } catch (err) {
         res.status(500).json({ erro: 'Erro ao remover veículo.' });
     }
+});
+
+// Atualiza só o hodômetro (botão "Atualizar KM"). Aceita valor menor que o atual para corrigir erro de digitação.
+router.put('/:veiculoId/km', validar({ km_atual: r.inteiro(0, 9999999) }), async (req, res) => {
+    await db.query('UPDATE veiculos SET km_atual = ? WHERE id = ?', [req.dados.km_atual, req.veiculo.id]);
+    res.json({ mensagem: 'Quilometragem atualizada!', km_atual: req.dados.km_atual });
 });
 
 router.get('/:veiculoId/financiamento', async (req, res) => {

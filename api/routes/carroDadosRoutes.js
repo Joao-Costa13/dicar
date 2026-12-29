@@ -3,6 +3,7 @@ const db = require('../config/db');
 const verificarToken = require('../middlewares/auth');
 const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
 const { r, aplicar, validar } = require('../validacao');
+const { registrarKm } = require('../hodometro');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -118,6 +119,7 @@ router.post('/:veiculoId/pendencias/:pendenciaId/concluir', async (req, res) => 
 
         await conn.query('DELETE FROM pendencias WHERE id = ?', [item.id]);
         await conn.commit();
+        if (servico) await registrarKm(req.params.veiculoId, servico.km_servico);
         res.json({ mensagem: 'Concluído!' });
     } catch (err) {
         await conn.rollback();
@@ -147,6 +149,7 @@ router.post('/:veiculoId/manutencoes', validar(schemaManutencao), async (req, re
         'INSERT INTO manutencoes (veiculo_id, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [req.params.veiculoId, titulo, data_servico, km_servico, km_proxima, data_proxima, valor, valor_mao_obra, link_comprovante]
     );
+    await registrarKm(req.params.veiculoId, km_servico);
     res.status(201).json({ mensagem: 'Manutenção registrada!' });
 });
 
@@ -159,6 +162,7 @@ router.put('/:veiculoId/manutencoes/:manutencaoId', validar(schemaManutencao), a
     if (!(await encontrou(result, 'manutencoes', req.params.manutencaoId, req.params.veiculoId))) {
         return res.status(404).json({ erro: 'Manutenção não encontrada.' });
     }
+    await registrarKm(req.params.veiculoId, km_servico);
     res.json({ mensagem: 'Manutenção atualizada!' });
 });
 

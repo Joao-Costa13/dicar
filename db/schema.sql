@@ -1,6 +1,6 @@
 -- Schema do DiCar
 -- Gerado a partir do dump de produção (TiDB Serverless 7.5.6, compatível com MySQL 8) em 28/12/2026.
--- Reflete o banco depois de aplicar as migrations em db/migrations/ (001 e 002).
+-- Reflete o banco depois de aplicar as migrations em db/migrations/ (001 a 003).
 -- Mudanças futuras entram como novas migrations numeradas, e este arquivo é atualizado junto.
 --
 -- Diferenças em relação ao dump original:
@@ -10,7 +10,7 @@
 --   * constraints renomeadas (no TiDB todas se chamavam `fk_1`; no MySQL o nome precisa ser único por banco).
 --
 -- Colunas que existem no banco mas ainda não são usadas pela aplicação:
---   abastecimentos.litros, manutencoes.categoria, manutencoes.local_servico,
+--   manutencoes.categoria, manutencoes.local_servico,
 --   pendencias.categoria, pendencias.custo_estimado
 --
 -- Atenção: a collation é utf8mb4_bin (binária), então comparações de texto diferenciam
@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS `veiculos` (
   `usuario_id` int NOT NULL,
   `modelo` varchar(100) NOT NULL,
   `ano` int NOT NULL,
+  `km_atual` int DEFAULT NULL, -- hodômetro (migration 003)
   `financiado` tinyint(1) DEFAULT '0',
   `valor_total_financiado` decimal(10,2) DEFAULT '0.00',
   `valor_parcela_base` decimal(10,2) DEFAULT '0.00',
@@ -122,7 +123,9 @@ CREATE TABLE IF NOT EXISTS `abastecimentos` (
   `veiculo_id` int NOT NULL,
   `data_abastecimento` date NOT NULL,
   `valor` decimal(10,2) NOT NULL,
+  `km` int DEFAULT NULL, -- km no painel (migration 003)
   `litros` decimal(6,2) DEFAULT NULL,
+  `tanque_cheio` tinyint(1) NOT NULL DEFAULT 0, -- migration 003
   PRIMARY KEY (`id`),
   KEY `fk_abastecimentos_veiculo` (`veiculo_id`),
   CONSTRAINT `fk_abastecimentos_veiculo` FOREIGN KEY (`veiculo_id`) REFERENCES `veiculos` (`id`) ON DELETE CASCADE

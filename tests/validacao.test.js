@@ -122,7 +122,7 @@ test('veículo enviado como o formulário envia (números em texto) é aceito e 
     });
 
     assert.equal(res.status, 201);
-    assert.deepEqual(db.consultas('INSERT INTO veiculos')[0].params, [USUARIO, 'VW Gol G3', 2004, false, 0, 0, 0]);
+    assert.deepEqual(db.consultas('INSERT INTO veiculos')[0].params, [USUARIO, 'VW Gol G3', 2004, null, false, 0, 0, 0]);
 });
 
 // ==================== Regras isoladas ====================

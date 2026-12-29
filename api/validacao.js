@@ -49,6 +49,13 @@ const r = {
         return n;
     }),
 
+    // Número com 2 casas entre 0 e `max` (ex.: litros, que cabem em DECIMAL(6,2))
+    decimal: (max, { padrao } = {}) => regra(padrao, (v, campo) => {
+        const n = Number(v);
+        if (!Number.isFinite(n) || n < 0 || n > max) throw new ErroValidacao(`O campo "${campo}" deve ser um número entre 0 e ${max}.`);
+        return Math.round(n * 100) / 100;
+    }),
+
     // Valores em reais: cabem em DECIMAL(10,2) e não podem ser negativos
     dinheiro: ({ padrao } = {}) => regra(padrao, (v, campo) => {
         const n = Number(v);
