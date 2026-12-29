@@ -7,12 +7,20 @@
 // algum dado, o trecho é descartado e a contagem recomeça no próximo tanque cheio.
 
 const arred = (n, casas) => Math.round(n * 10 ** casas) / 10 ** casas;
+// O mysql2 devolve colunas DATE como Date; nos testes elas chegam como texto
+const dataISO = (v) => (v instanceof Date ? v.toISOString() : String(v)).slice(0, 10);
 
 function calcularConsumo(abastecimentos) {
     const ordenados = abastecimentos
         .filter(a => a.km !== null && a.km !== undefined)
-        .map(a => ({ ...a, km: Number(a.km), litros: a.litros === null || a.litros === undefined ? null : Number(a.litros), valor: Number(a.valor) }))
-        .sort((a, b) => a.km - b.km || String(a.data_abastecimento).localeCompare(String(b.data_abastecimento)) || a.id - b.id);
+        .map(a => ({
+            ...a,
+            km: Number(a.km),
+            litros: a.litros === null || a.litros === undefined ? null : Number(a.litros),
+            valor: Number(a.valor),
+            data_abastecimento: dataISO(a.data_abastecimento)
+        }))
+        .sort((a, b) => a.km - b.km || a.data_abastecimento.localeCompare(b.data_abastecimento) || a.id - b.id);
 
     const trechos = [];
     let inicio = null;

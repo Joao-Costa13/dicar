@@ -51,6 +51,7 @@ const ROTAS_DO_VEICULO = [
     ['PUT', '/api/dados/999/abastecimentos/1'],
     ['DELETE', '/api/dados/999/abastecimentos/1'],
     ['GET', '/api/dados/999/consumo'],
+    ['GET', '/api/dados/999/lembretes'],
     ['GET', '/api/dados/999/resumo/2026-12'],
     ['PUT', '/api/veiculos/999/km'],
     ['GET', '/api/veiculos/999/financiamento'],

@@ -5,6 +5,7 @@ const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
 const { r, aplicar, validar } = require('../validacao');
 const { registrarKm } = require('../hodometro');
 const { calcularConsumo } = require('../consumo');
+const { calcularLembretes } = require('../lembretes');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -140,6 +141,16 @@ router.delete('/:veiculoId/pendencias/:pendenciaId', async (req, res) => {
         return res.status(404).json({ erro: 'Pendência não encontrada.' });
     }
     res.json({ mensagem: 'Pendência removida.' });
+});
+
+// ==================== LEMBRETES ====================
+// Próximas manutenções a partir de km_proxima / data_proxima (ver api/lembretes.js)
+router.get('/:veiculoId/lembretes', async (req, res) => {
+    const [manutencoes] = await db.query(
+        'SELECT id, titulo, data_servico, km_proxima, data_proxima FROM manutencoes WHERE veiculo_id = ?',
+        [req.params.veiculoId]
+    );
+    res.json({ km_atual: req.veiculo.km_atual ?? null, lembretes: calcularLembretes(manutencoes, req.veiculo.km_atual ?? null) });
 });
 
 // ==================== MANUTENÇÕES ====================
