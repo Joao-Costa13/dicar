@@ -130,6 +130,7 @@
             <h3 style="font-size:14px; color:var(--text-sec);">Combustível (<span id="total-gasolina" style="color:var(--text);">R$ 0,00</span>)</h3>
             <button class="btn btn-outline btn-sm" onclick="abrirModalAbastecimento()">+ Abastecer</button>
         </div>
+        <div id="box-consumo"></div>
         <div id="lista-abastecimentos"></div>
     </section>
 </main>
@@ -378,6 +379,15 @@
             <input type="hidden" id="a-id">
             <div class="form-group"><label for="a-data">Data</label><input type="date" id="a-data" required></div>
             <div class="form-group"><label for="a-valor">Valor Abastecido (R$)</label><input type="number" step="0.01" id="a-valor" required></div>
+            <div class="grid-2">
+                <div class="form-group"><label for="a-litros">Litros (opcional)</label><input type="number" step="0.01" min="0" id="a-litros" inputmode="decimal" placeholder="Ex: 38,5"></div>
+                <div class="form-group"><label for="a-km">KM no painel (opcional)</label><input type="number" min="0" id="a-km" inputmode="numeric" placeholder="Ex: 145300"></div>
+            </div>
+            <label class="check-box-row">
+                <input type="checkbox" id="a-cheio">
+                <span>Encheu o tanque?</span>
+            </label>
+            <p style="color:var(--text-sec); font-size:12px; margin:-6px 0 12px;">Com litros, KM e tanque cheio o DiCar calcula o consumo (km/l) do carro.</p>
             <div style="display:flex; gap:10px; margin-top:8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModais()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
@@ -548,6 +558,7 @@ function mudarAba(abaId, btn) {
 }
 
 function moeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function decimal(v, casas = 1) { return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }); }
 
 async function iniciar() {
     veiculosLista = await api('/api/veiculos');
@@ -604,7 +615,7 @@ function trocarVeiculo(id) {
 }
 
 // Esqueleto exibido nas listas enquanto os dados chegam (ao abrir o app e ao trocar de carro)
-const LISTAS = ['hero-lista', 'lista-lembretes', 'lista-pendencias', 'lista-ultimas-manutencoes', 'lista-historico', 'lista-fixos', 'lista-abastecimentos'];
+const LISTAS = ['hero-lista', 'lista-lembretes', 'box-consumo', 'lista-pendencias', 'lista-ultimas-manutencoes', 'lista-historico', 'lista-fixos', 'lista-abastecimentos'];
 const ESQUELETO = '<div class="carregando" aria-hidden="true"><span></span><span></span></div>';
 
 async function carregarTudo() {
@@ -669,6 +680,22 @@ async function carregarLembretes() {
     }).join('') : estadoVazio('Nenhum lembrete. Ao registrar uma manutenção, informe a próxima troca (KM ou mês) para ser avisado aqui.');
 }
 
+// ==================== CONSUMO (aba Custos) ====================
+async function carregarConsumo() {
+    const c = await api(`/api/dados/${veiculoAtivoId}/consumo`);
+    const box = document.getElementById('box-consumo');
+    if (c.media_km_por_litro === null) {
+        box.innerHTML = estadoVazio('Registre abastecimentos com litros, KM e tanque cheio: a partir do segundo tanque cheio o consumo do carro aparece aqui.');
+        return;
+    }
+    box.innerHTML = `
+        <div class="item-card consumo-card">
+            <div><small>Consumo médio</small><strong>${decimal(c.media_km_por_litro)} km/l</strong></div>
+            <div><small>Custo por km</small><strong>${moeda(c.custo_por_km)}</strong></div>
+            <div><small>Último tanque</small><strong>${decimal(c.ultimo.km_por_litro)} km/l</strong><span>${formatarKm(c.ultimo.km_rodados)}</span></div>
+        </div>`;
+}
+
 // "Registrar" abre uma manutenção nova já com o título do serviço do lembrete
 function registrarDoLembrete(indice) {
     const l = lembretesAtuais[indice];
@@ -684,7 +711,7 @@ function abrirModalKm() {
 let painelAgendado = null;
 function atualizarResumo() {
     clearTimeout(painelAgendado);
-    painelAgendado = setTimeout(() => { carregarResumo(); carregarLembretes(); }, 50);
+    painelAgendado = setTimeout(() => { carregarResumo(); carregarLembretes(); carregarConsumo(); }, 50);
 }
 
 // ==================== PENDÊNCIAS ====================
@@ -922,6 +949,9 @@ function abrirModalAbastecimento(id = null) {
     document.getElementById('titulo-modal-abast').innerText = a ? 'Editar Abastecimento' : 'Registrar Abastecimento';
     document.getElementById('a-data').value = a ? a.data_abastecimento.split('T')[0] : hoje();
     document.getElementById('a-valor').value = a ? a.valor : '';
+    document.getElementById('a-litros').value = a && a.litros !== null ? a.litros : '';
+    document.getElementById('a-km').value = a && a.km !== null ? a.km : '';
+    document.getElementById('a-cheio').checked = !!(a && a.tanque_cheio);
     abrirModal('modal-abastecimento');
 }
 
@@ -966,8 +996,12 @@ async function carregarCustos() {
     document.getElementById('lista-abastecimentos').innerHTML = dados.abastecimentos.map(a => `
         <div class="item-card">
             <div class="item-main">
-                <h4>Abastecimento</h4>
-                <div class="item-meta">${new Date(a.data_abastecimento).toLocaleDateString('pt-BR', {timeZone:'UTC'})}</div>
+                <h4>Abastecimento${a.tanque_cheio ? ' · tanque cheio' : ''}</h4>
+                <div class="item-meta">${[
+                    new Date(a.data_abastecimento).toLocaleDateString('pt-BR', {timeZone:'UTC'}),
+                    a.litros ? `${decimal(a.litros)} L (${moeda(a.valor / a.litros)}/L)` : '',
+                    a.km ? formatarKm(a.km) : ''
+                ].filter(Boolean).join(' • ')}</div>
             </div>
             <div class="item-right">
                 <div class="price-tag">${moeda(a.valor)}</div>
@@ -1090,7 +1124,10 @@ aoEnviar('form-abastecimento', async () => {
     const id = document.getElementById('a-id').value;
     const payload = {
         data_abastecimento: document.getElementById('a-data').value,
-        valor: document.getElementById('a-valor').value
+        valor: document.getElementById('a-valor').value,
+        litros: document.getElementById('a-litros').value,
+        km: document.getElementById('a-km').value,
+        tanque_cheio: document.getElementById('a-cheio').checked
     };
     if (id) await api(`/api/dados/${veiculoAtivoId}/abastecimentos/${id}`, 'PUT', payload);
     else await api(`/api/dados/${veiculoAtivoId}/abastecimentos`, 'POST', payload);
