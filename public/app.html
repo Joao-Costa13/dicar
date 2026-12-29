@@ -358,6 +358,18 @@
     </div>
 </div>
 
+<!-- Confirmação de ações destrutivas (no lugar do diálogo nativo do navegador) -->
+<div id="modal-confirmar" class="modal-backdrop" style="align-items:center; padding:20px;">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" tabindex="-1" style="border-radius:24px; max-width:380px; text-align:center;">
+        <h3 id="confirmar-titulo">Tem certeza?</h3>
+        <p id="confirmar-texto" style="font-size:14.5px; color:var(--text-sec); margin-bottom:20px;"></p>
+        <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-outline" id="confirmar-nao">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="confirmar-sim">Excluir</button>
+        </div>
+    </div>
+</div>
+
 <script>
 const token = localStorage.getItem('dicar_token');
 if (!token) window.location.href = '/index.html';
@@ -457,8 +469,32 @@ function fecharAviso() {
     document.getElementById('msg-modal').classList.remove('open');
 }
 // Esc ou clique no fundo escuro: fecha só a caixa de aviso se ela estiver por cima; senão, o modal
+// Confirmação no visual do app. Devolve uma Promise: true se confirmou, false se cancelou
+// (botão Cancelar, Esc ou clique fora). O foco começa em Cancelar, a opção segura.
+let respostaConfirmacao = null;
+function confirmar(texto, { acao = 'Excluir' } = {}) {
+    if (respostaConfirmacao) respostaConfirmacao(false);
+    const fundo = document.getElementById('modal-confirmar');
+    const anterior = document.activeElement;
+    document.getElementById('confirmar-texto').innerText = texto;
+    document.getElementById('confirmar-sim').innerText = acao;
+    return new Promise((resolve) => {
+        respostaConfirmacao = (resposta) => {
+            respostaConfirmacao = null;
+            fundo.classList.remove('open');
+            if (anterior && document.contains(anterior)) anterior.focus();
+            resolve(resposta);
+        };
+        fundo.classList.add('open');
+        document.getElementById('confirmar-nao').focus();
+    });
+}
+document.getElementById('confirmar-sim').onclick = () => respostaConfirmacao && respostaConfirmacao(true);
+document.getElementById('confirmar-nao').onclick = () => respostaConfirmacao && respostaConfirmacao(false);
+
 function fecharModalDoTopo() {
     if (document.getElementById('msg-modal').classList.contains('open')) fecharAviso();
+    else if (respostaConfirmacao) respostaConfirmacao(false);
     else fecharModais();
 }
 document.addEventListener('keydown', (e) => {
@@ -514,7 +550,7 @@ function editarVeiculoAtual() {
 }
 
 async function deletarVeiculoAtual() {
-    if (!confirm('Tem certeza que deseja excluir este veículo e todo o histórico dele?')) return;
+    if (!(await confirmar('O veículo e todo o histórico dele (pendências, manutenções, custos e parcelas) serão apagados. Isso não pode ser desfeito.', { acao: 'Excluir veículo' }))) return;
     await api(`/api/veiculos/${veiculoAtivoId}`, 'DELETE');
     fecharModais();
     iniciar();
@@ -542,7 +578,7 @@ function abrirModalPendencia(id = null) {
 }
 
 async function deletarPendencia(id) {
-    if (!confirm('Apagar esta pendência?')) return;
+    if (!(await confirmar('Apagar esta pendência?'))) return;
     await api(`/api/dados/${veiculoAtivoId}/pendencias/${id}`, 'DELETE');
     carregarPendencias();
 }
@@ -626,7 +662,7 @@ function abrirModalManutencao(id = null) {
 }
 
 async function deletarManutencao(id) {
-    if (!confirm('Apagar este registro do histórico?')) return;
+    if (!(await confirmar('Apagar este registro do histórico?'))) return;
     await api(`/api/dados/${veiculoAtivoId}/manutencoes/${id}`, 'DELETE');
     carregarManutencoes();
 }
@@ -667,7 +703,7 @@ async function carregarManutencoes() {
 
 // ==================== FINANCIAMENTO & CUSTOS ====================
 async function deletarParcela(parcelaId) {
-    if (!confirm('Desfazer o registro desta parcela?')) return;
+    if (!(await confirmar('Desfazer o registro desta parcela?', { acao: 'Desfazer' }))) return;
     await api(`/api/veiculos/${veiculoAtivoId}/parcelas/${parcelaId}`, 'DELETE');
     carregarFinanciamento();
 }
@@ -747,13 +783,13 @@ function abrirModalPagarFixo(id) {
 }
 
 async function desfazerPagamentoFixo(pagamentoId) {
-    if (!confirm('Desfazer o pagamento deste mês?')) return;
+    if (!(await confirmar('Desfazer o pagamento deste mês?', { acao: 'Desfazer' }))) return;
     await api(`/api/dados/${veiculoAtivoId}/pagamentos-fixos/${pagamentoId}`, 'DELETE');
     carregarCustos();
 }
 
 async function deletarFixo(id) {
-    if (!confirm('Remover esta despesa fixa?')) return;
+    if (!(await confirmar('Remover esta despesa fixa? Os pagamentos registrados dela também serão apagados.', { acao: 'Remover' }))) return;
     await api(`/api/dados/${veiculoAtivoId}/fixos/${id}`, 'DELETE');
     carregarCustos();
 }
@@ -768,7 +804,7 @@ function abrirModalAbastecimento(id = null) {
 }
 
 async function deletarAbastecimento(id) {
-    if (!confirm('Apagar este abastecimento?')) return;
+    if (!(await confirmar('Apagar este abastecimento?'))) return;
     await api(`/api/dados/${veiculoAtivoId}/abastecimentos/${id}`, 'DELETE');
     carregarCustos();
 }

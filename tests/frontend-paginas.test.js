@@ -102,3 +102,10 @@ test('S7: a CSP das páginas libera o Google Fonts usado no style.css', () => {
         assert.match(csp, /font-src [^;]*https:\/\/fonts\.gstatic\.com/);
     }
 });
+
+// ==================== Modais consistentes ====================
+test('UX: o app não usa os diálogos nativos do navegador (confirm/alert/prompt)', () => {
+    const html = ler('app.html');
+    assert.doesNotMatch(html, /[^.\w](confirm|alert|prompt)\(/);
+    assert.ok(html.includes('id="modal-confirmar"'));
+});
