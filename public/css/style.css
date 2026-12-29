@@ -25,6 +25,12 @@
     --serie-fixos: #eb6834;
     --serie-manutencoes: #1baf7a;
     --serie-parcelas: #eda100;
+
+    /* Medidas (não são cores): raios por nível de hierarquia, altura mínima de toque e a barra inferior */
+    --raio-superficie: 20px;
+    --raio-controle: 14px;
+    --toque: 48px;
+    --altura-nav: 64px;
 }
 
 * {
@@ -39,11 +45,33 @@ body {
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 105px;
-    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    line-height: 1.45;
+    /* Espaço para a barra inferior encostada + área segura do iPhone */
+    padding-bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 24px);
 }
 
-/* Login Centralizado */
+/* ==================== Números como num painel de instrumentos ====================
+   Valores, KM e médias usam algarismos tabulares (a Plus Jakarta Sans tem tnum): as colunas
+   de valores ficam alinhadas e o número não "pula" quando muda. A unidade (R$, km, km/l)
+   vem menor e mais leve que o número, para o olho ler primeiro a quantidade. */
+.leitura,
+.price-tag, .price-sub,
+.item-meta, .hero-categoria, .hero-pill,
+.parcela-linha, .financiamento-saldos,
+.consumo-card, .relatorio-destaques,
+.categoria-valor, .tabela-relatorio td, .eixo-topo,
+.total-subsecao, .chip-km,
+input[type="number"], input[type="date"], input[type="month"] {
+    font-variant-numeric: tabular-nums lining-nums;
+}
+.leitura { white-space: nowrap; letter-spacing: -0.02em; }
+/* Nunca abaixo de 11px: em valores pequenos (preço de um item) a unidade ainda precisa ser lida */
+.leitura .unidade { font-size: max(0.6em, 11px); font-weight: 600; letter-spacing: 0; opacity: 0.72; }
+.leitura .unidade:first-child { margin-right: 0.22em; }
+.leitura .unidade:last-child { margin-left: 0.2em; }
+
+/* ==================== Login ==================== */
 body.auth-body {
     padding: 0;
     display: flex;
@@ -51,28 +79,38 @@ body.auth-body {
     justify-content: center;
     min-height: 100vh;
 }
-.auth-wrapper { width: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.auth-card { background: var(--surface); width: 100%; max-width: 400px; padding: 36px 28px; border-radius: 28px; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06); }
-.logo-box { text-align: center; margin-bottom: 26px; }
-.logo-img { width: 84px; height: 84px; object-fit: cover; border-radius: 22px; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.14); }
-.logo-box h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
-.logo-box p { color: var(--text-sec); font-size: 14px; margin-top: 2px; }
+.auth-wrapper { width: 100%; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+.auth-card { background: var(--surface); width: 100%; max-width: 400px; padding: 32px 24px; border-radius: 28px; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06); }
+.logo-box { text-align: center; margin-bottom: 24px; }
+.logo-img { width: 76px; height: 76px; object-fit: cover; border-radius: 20px; margin-bottom: 12px; }
+.logo-box h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+.logo-box p { color: var(--text-sec); font-size: 14.5px; margin-top: 2px; }
+.auth-link-direita { text-align: right; margin-top: 8px; }
+.auth-link-centro { text-align: center; margin-top: 14px; }
+.auth-texto { font-size: 14.5px; color: var(--text-sec); margin-bottom: 16px; }
+.auth-etapa { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 18px; }
+.google-btn { display: flex; justify-content: center; min-height: 44px; margin-bottom: 14px; }
+.divider { text-align: center; margin: 18px 0 14px; color: var(--text-sec); font-size: 13px; }
 
-/* Inputs e Botões */
-.form-group { margin-bottom: 15px; }
-.form-group label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-sec); margin-bottom: 6px; }
+/* ==================== Campos e botões ==================== */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-sec); margin-bottom: 6px; }
 input, select {
     width: 100%;
-    padding: 13px 15px;
+    min-height: var(--toque);
+    padding: 12px 14px;
     border: 1.5px solid var(--border);
-    border-radius: 14px;
-    font-size: 14.5px;
+    border-radius: var(--raio-controle);
+    /* 16px: abaixo disso o Safari do iPhone dá zoom sozinho ao focar o campo */
+    font-size: 16px;
     background: #F8FAFC;
     color: var(--text);
     outline: none;
-    transition: 0.2s;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 input:focus, select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18); }
+.dica-campo { display: block; color: var(--text-sec); font-size: 12.5px; line-height: 1.4; margin-top: 6px; }
+.dica-bloco { margin: -4px 0 16px; }
 
 /* Foco visível para quem navega pelo teclado (o clique do mouse não mostra o contorno) */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -81,147 +119,194 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 
 .btn {
     width: 100%;
-    padding: 14px;
+    min-height: var(--toque);
+    padding: 12px 16px;
     border: none;
-    border-radius: 14px;
-    font-size: 14.5px;
+    border-radius: var(--raio-controle);
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background 0.2s;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
 }
-.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22); }
+.btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-outline { background: var(--surface); border: 1.5px solid var(--border); color: var(--text); }
 .btn-outline:hover { background: #F8FAFC; }
 .btn-danger { background: var(--alta); color: #fff; }
 .btn-danger:hover { background: #991B1B; }
-.btn-sm { width: auto; padding: 8px 14px; font-size: 12.5px; border-radius: 11px; }
-.link-btn { background: none; border: none; color: var(--primary); font-weight: 600; font-size: 12.5px; cursor: pointer; text-decoration: none; }
+.btn-sm { width: auto; min-height: 36px; padding: 7px 14px; font-size: 13px; border-radius: 11px; white-space: nowrap; flex-shrink: 0; }
+.link-btn { background: none; border: none; color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer; text-decoration: none; padding: 6px 0; }
 .link-btn:hover { text-decoration: underline; }
-.divider { text-align: center; margin: 16px 0; color: var(--text-sec); font-size: 12.5px; }
+.link-perigo { color: var(--alta); }
 
-/* Cabeçalho Superior Limpo */
+/* ==================== Topo ==================== */
 .topbar {
     max-width: 920px;
     margin: 0 auto;
-    padding: 18px 20px 8px;
+    padding: max(14px, env(safe-area-inset-top)) 16px 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
-.brand-area { display: flex; align-items: center; gap: 12px; }
-.brand-area img { width: 42px; height: 42px; border-radius: 13px; object-fit: cover; box-shadow: var(--shadow); }
-.brand-texts small { display: block; font-size: 12px; color: var(--text-sec); font-weight: 500; }
+.brand-area { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-area img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.brand-texts { min-width: 0; }
+.brand-texts small { display: block; font-size: 12.5px; color: var(--text-sec); font-weight: 500; }
 .car-select-wrap { display: flex; align-items: center; gap: 6px; }
 .car-select-wrap select {
     background: transparent;
     border: none;
+    min-height: 0;
     padding: 0;
     font-size: 17px;
     font-weight: 800;
+    letter-spacing: -0.3px;
     color: var(--text);
     width: auto;
+    max-width: 100%;
     cursor: pointer;
 }
+.car-select-wrap select:focus { box-shadow: none; }
+.topbar-acoes { display: flex; gap: 0; flex-shrink: 0; margin-right: -8px; }
+/* Ícones do topo sem moldura: são ações secundárias, não precisam competir com o conteúdo */
 .icon-btn {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface);
+    border: none;
+    background: transparent;
     color: var(--text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: var(--shadow);
-    transition: 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
-.icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+.icon-btn:hover { background: var(--surface); color: var(--primary); }
 
-.container { max-width: 920px; margin: 0 auto; padding: 14px 20px; }
+.container { max-width: 920px; margin: 0 auto; padding: 10px 16px; }
 
-/* Hero Card Estilo Finora */
+/* ==================== Card principal (gastos do mês) ==================== */
 .hero-card {
     background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 55%, #0284C7 100%);
     color: #fff;
-    padding: 24px;
+    padding: 22px 20px 20px;
     border-radius: 26px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     box-shadow: 0 14px 30px rgba(29, 78, 216, 0.22);
 }
-.hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
-.hero-top small { font-size: 12.5px; opacity: 0.8; font-weight: 500; display: block; margin-bottom: 4px; }
-.hero-top h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
-.hero-detalhe { display: block; font-size: 12px; opacity: 0.85; margin-top: 4px; }
-.hero-pill { background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.hero-top > div { min-width: 0; }
+.hero-top small { font-size: 13px; opacity: 0.82; font-weight: 500; display: block; margin-bottom: 2px; }
+/* O número do mês é o elemento mais forte da tela */
+.hero-top h2 { font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.hero-pill { background: rgba(255, 255, 255, 0.16); padding: 5px 11px; border-radius: 20px; font-size: 12.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+/* Divisão por categoria: nome e valor juntos, cada um na sua "etiqueta" (nunca quebra no meio) */
+.hero-detalhe { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 12.5px; }
+.hero-categoria { display: inline-flex; gap: 5px; white-space: nowrap; }
+.hero-categoria span:first-child { opacity: 0.78; }
+.hero-categoria span:last-child { font-weight: 700; }
 
 .hero-item {
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.14);
-    backdrop-filter: blur(10px);
-    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 12px 14px;
     border-radius: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    gap: 12px;
+    margin-bottom: 8px;
 }
 .hero-item:last-child { margin-bottom: 0; }
-.hero-item strong { font-size: 14px; font-weight: 700; display: block; }
-.hero-item span { font-size: 12px; opacity: 0.85; }
+.hero-item > div { min-width: 0; }
+.hero-item strong { font-size: 14.5px; font-weight: 700; display: block; overflow-wrap: anywhere; }
+.hero-item span { font-size: 12.5px; opacity: 0.85; }
 .hero-ok-btn {
     background: #fff;
     color: var(--primary-dark);
     border: none;
+    min-height: 36px;
     padding: 7px 14px;
-    border-radius: 10px;
+    border-radius: 11px;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
-/* Botões de Ação Rápida Estilo Pílula */
-.quick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+/* ==================== Atalhos ==================== */
+/* Ícones soltos sobre o fundo, como atalhos de app de banco: sem uma caixa para cada um */
+.quick-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
 .quick-pill {
     font: inherit;
     color: inherit;
     width: 100%;
-    background: var(--surface);
-    border-radius: 18px;
-    padding: 14px 8px;
+    background: none;
+    border: none;
+    border-radius: 16px;
+    padding: 8px 2px;
     text-align: center;
     cursor: pointer;
-    box-shadow: var(--shadow);
-    transition: transform 0.15s;
-    border: 1px solid transparent;
+    transition: background 0.2s;
 }
-.quick-pill:hover { transform: translateY(-2px); border-color: var(--primary-soft); }
+.quick-pill:hover { background: var(--surface); }
 .quick-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: var(--primary-soft);
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    background: var(--surface);
     color: var(--primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 6px;
+    box-shadow: var(--shadow);
 }
-.quick-pill span { display: block; font-size: 12px; font-weight: 700; color: var(--text); }
+.quick-icon svg { width: 21px; height: 21px; }
+.quick-pill span { display: block; font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Seções e Cards Limpos */
-.section-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 12px; }
-.section-header h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+/* ==================== Seções ==================== */
+.section-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 10px; }
+/* O primeiro título de cada aba fica perto do topo */
+.tab-view > .section-header:first-child { margin-top: 10px; }
+.section-header h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; min-width: 0; }
+/* Subseção dentro de uma aba (ex.: Despesas fixas, Combustível): mesma voz, um degrau abaixo */
+.subsecao { margin-top: 22px; }
+.subsecao h3 { font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
+.total-subsecao { font-weight: 600; color: var(--text-sec); }
+.seletor-compacto { width: auto; min-height: 40px; padding: 7px 12px; font-size: 15px; background: var(--surface); flex-shrink: 0; }
 
+.chip-km {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.chip-km svg { color: var(--primary); }
+.chip-km .unidade { font-size: 0.8em; }
+.chip-km:hover { border-color: var(--primary); }
+
+/* ==================== Cards e listas ==================== */
 .item-card {
     background: var(--surface);
-    border-radius: 20px;
-    padding: 16px 18px;
+    border-radius: var(--raio-superficie);
+    padding: 16px;
     margin-bottom: 12px;
     box-shadow: var(--shadow);
     display: flex;
@@ -230,96 +315,127 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
     gap: 12px;
 }
 .item-card.col { flex-direction: column; align-items: stretch; }
-.item-main h4 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-.item-meta { font-size: 12.5px; color: var(--text-sec); line-height: 1.5; }
-.item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.price-tag { font-size: 15px; font-weight: 800; color: var(--text); text-align: right; }
-.price-sub { display: block; font-size: 11px; font-weight: 500; color: var(--text-sec); }
 
-/* Botões discretos de Editar / Excluir */
-.action-icons { display: flex; gap: 4px; }
+/* Lista = um grupo: uma superfície só, com as linhas separadas por um fio (e não um card por linha) */
+.lista { background: var(--surface); border-radius: var(--raio-superficie); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 4px; }
+.lista:empty { display: none; }
+.lista > .item-card { border-radius: 0; box-shadow: none; margin: 0; padding: 14px 16px; background: transparent; }
+.lista > .item-card + .item-card { border-top: 1px solid var(--border); }
+.lista > .estado-vazio { margin: 0; border: none; border-radius: 0; background: transparent; }
+.lista > .carregando { padding: 12px; }
+.lista > .carregando span:last-child { margin-bottom: 0; }
+
+.item-main { min-width: 0; flex: 1; }
+.item-main h4 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.item-main .badge + h4, .item-main h4:first-child:not(:only-child) { margin-top: 0; }
+.item-main > .badge { margin-bottom: 6px; }
+/* Dados de apoio lado a lado, separados por espaço (sem "•" entre eles) */
+.item-meta { font-size: 13px; color: var(--text-sec); line-height: 1.45; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.item-proxima { font-size: 13px; font-weight: 600; color: var(--primary); margin-top: 4px; }
+.item-link { margin-top: 2px; }
+.item-link .link-btn { font-size: 13px; padding: 2px 0; }
+.item-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.price-tag { font-size: 16.5px; font-weight: 800; color: var(--text); text-align: right; }
+.price-sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-sec); letter-spacing: 0; }
+
+/* Editar / Excluir: discretos, mas com área de toque confortável */
+.action-icons { display: flex; gap: 0; }
 .mini-icon-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     border: none;
-    background: #F1F5F9;
+    background: transparent;
     color: var(--text-sec);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: 0.15s;
+    transition: background 0.15s, color 0.15s;
 }
+.mini-icon-btn svg { width: 16px; height: 16px; }
 .mini-icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
 .mini-icon-btn.del:hover { background: var(--alta-bg); color: var(--alta); }
 
-/* Badges de Prioridade */
-.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; }
+/* Selos */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; line-height: 1.4; }
 .badge-ALTA { background: var(--alta-bg); color: var(--alta); }
 .badge-MEDIA { background: var(--media-bg); color: var(--media); }
 .badge-BAIXA { background: var(--baixa-bg); color: var(--baixa); }
 .badge-OK { background: var(--success-bg); color: var(--success); }
+.badge-info { background: var(--baixa-bg); color: var(--baixa); }
 
-/* Barra de Progresso */
-.progress-bg { background: #E2E8F0; height: 9px; border-radius: 10px; overflow: hidden; margin: 12px 0; }
-.progress-fill { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; border-radius: 10px; transition: 0.4s; }
+/* ==================== Financiamento ==================== */
+.financiamento-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.financiamento-topo h4 { font-size: 16px; font-weight: 800; }
+.progress-bg { background: #E2E8F0; height: 8px; border-radius: 10px; overflow: hidden; margin: 14px 0 12px; }
+.progress-fill { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; border-radius: 10px; transition: width 0.4s; }
+.financiamento-saldos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.financiamento-saldos small { display: block; font-size: 12.5px; color: var(--text-sec); font-weight: 600; }
+.financiamento-saldos .leitura { font-size: 19px; font-weight: 800; }
+.financiamento-saldos > div:last-child { text-align: right; }
+.parcela-linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; font-weight: 600; }
+.parcela-data { color: var(--text-sec); font-weight: 500; margin-left: 6px; }
+.parcela-valor { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
 
-/* Barra Inferior Flutuante (Estilo Finora) */
-.bottom-nav {
-    position: fixed;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 32px);
-    max-width: 440px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-    border-radius: 24px;
-    display: flex;
-    justify-content: space-around;
-    padding: 8px 6px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
-    z-index: 30;
-}
-.nav-item {
-    background: none;
-    border: none;
-    color: var(--text-sec);
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 10px;
-    border-radius: 16px;
-    cursor: pointer;
-    transition: 0.2s;
-}
-.nav-item.active { color: var(--primary); background: var(--primary-soft); }
-
-/* Modais */
+/* ==================== Modais ==================== */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
 .modal-backdrop.open { display: flex; }
-.modal { background: var(--surface); width: 100%; max-width: 480px; border-radius: 28px 28px 0 0; padding: 26px 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.12); }
-.modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+/* No celular o modal é uma folha que sobe de baixo, com a alça no topo e os botões fixos no rodapé */
+.modal {
+    background: var(--surface);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 28px 28px 0 0;
+    padding: 0 20px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
+}
+.modal::before { content: ''; display: block; width: 38px; height: 4px; border-radius: 4px; background: #E2E8F0; margin: 10px auto 14px; }
+.modal h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; margin-bottom: 18px; }
+.acoes-modal {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+.acoes-modal .btn { flex: 1; }
+.excluir-veiculo { text-align: center; padding: 4px 0 16px; }
+.drive-box { background: var(--primary-soft); padding: 14px; border-radius: 16px; margin-bottom: 16px; }
+.drive-box p { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.btn-drive { width: 100%; background: var(--surface); color: var(--primary); border-color: var(--primary); }
+
+/* Aviso e confirmação: diálogo pequeno no centro, sem alça */
+.dialogo-fundo { align-items: center; padding: 20px; }
+.modal.dialogo { max-width: 360px; border-radius: 24px; padding: 24px 22px 20px; text-align: center; }
+.modal.dialogo::before { display: none; }
+.dialogo .acoes-modal { position: static; border-top: none; padding: 0; margin-top: 0; }
+.dialogo-texto { font-size: 15.5px; font-weight: 600; color: var(--text); margin-bottom: 20px; line-height: 1.45; }
+.dialogo-texto-sec { font-weight: 500; color: var(--text-sec); }
+.dialogo h3 { margin-bottom: 8px; }
 
 .check-box-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    min-height: var(--toque);
     background: #F8FAFC;
-    padding: 12px 14px;
-    border-radius: 14px;
+    padding: 10px 14px;
+    border-radius: var(--raio-controle);
     border: 1.5px solid var(--border);
     margin-bottom: 14px;
     cursor: pointer;
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 600;
 }
-.check-box-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+.check-box-row input { width: 20px; height: 20px; min-height: 0; flex-shrink: 0; accent-color: var(--primary); }
 
 .hidden { display: none !important; }
 
@@ -328,7 +444,7 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
     display: block;
     height: 64px;
     margin-bottom: 12px;
-    border-radius: 20px;
+    border-radius: 16px;
     background: linear-gradient(90deg, #EEF2F6 25%, #F8FAFC 50%, #EEF2F6 75%);
     background-size: 200% 100%;
     animation: brilho 1.2s ease-in-out infinite;
@@ -336,22 +452,19 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 .hero-card .carregando span { height: 52px; background: rgba(255, 255, 255, 0.14); }
 @keyframes brilho { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-/* Consumo (aba Custos) */
-.consumo-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-.consumo-card small { display: block; font-size: 11.5px; color: var(--text-sec); font-weight: 600; margin-bottom: 4px; }
-.consumo-card strong { display: block; font-size: 16px; font-weight: 800; color: var(--text); }
-.consumo-card span { display: block; font-size: 11.5px; color: var(--text-sec); margin-top: 2px; }
+/* ==================== Consumo e destaques ==================== */
+.consumo-card, .relatorio-destaques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.consumo-card small, .relatorio-destaques small { display: block; font-size: 12px; color: var(--text-sec); font-weight: 600; margin-bottom: 4px; }
+.consumo-card strong { display: block; font-size: 19px; font-weight: 800; color: var(--text); }
+.consumo-card span:not(.leitura):not(.unidade) { display: block; font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+.relatorio-destaques strong { display: block; font-size: 16px; font-weight: 800; }
 
-/* Relatório anual */
+/* ==================== Relatório anual ==================== */
 .serie-combustivel { background: var(--serie-combustivel); }
 .serie-fixos { background: var(--serie-fixos); }
 .serie-manutencoes { background: var(--serie-manutencoes); }
 .serie-parcelas { background: var(--serie-parcelas); }
 .amostra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-
-.relatorio-destaques { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-.relatorio-destaques small { display: block; font-size: 11.5px; color: var(--text-sec); font-weight: 600; margin-bottom: 4px; }
-.relatorio-destaques strong { display: block; font-size: 15px; font-weight: 800; }
 
 .categorias-lista { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 /* Colunas de largura fixa: todas as barras têm o mesmo trilho, senão o comprimento não é comparável */
@@ -377,16 +490,17 @@ input:focus, select:focus { border-color: var(--primary); background: #fff; box-
 .dica-grafico[hidden] { display: none; }
 
 .tabela-relatorio { margin-top: 14px; font-size: 13px; }
-.tabela-relatorio summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.tabela-relatorio summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 6px 0; }
 .tabela-rolagem { overflow-x: auto; margin-top: 10px; }
 .tabela-relatorio table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .tabela-relatorio th, .tabela-relatorio td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 .tabela-relatorio th:first-child { text-align: left; }
 .tabela-relatorio thead th { color: var(--text-sec); font-weight: 600; }
 
-/* Botões do extrato lado a lado (empilham em telas bem estreitas) */
+/* Extrato: texto e os dois botões lado a lado (empilham em telas bem estreitas) */
+.extrato-texto { display: block; margin-bottom: 14px; }
 .botoes-extrato { display: flex; flex-wrap: wrap; gap: 10px; }
-.botoes-extrato .btn { flex: 1 1 130px; padding: 14px 10px; font-size: 13.5px; white-space: nowrap; }
+.botoes-extrato .btn { flex: 1 1 130px; padding: 12px 10px; font-size: 14px; white-space: nowrap; }
 
 /* Sem internet: os dados na tela são os últimos guardados pelo service worker */
 body.offline::before {
@@ -404,15 +518,15 @@ body.offline::before {
 }
 
 /* Lista vazia com ação */
-.estado-vazio { text-align: center; padding: 22px 16px; margin-bottom: 12px; background: var(--surface); border: 1.5px dashed #DCE3EC; border-radius: 20px; }
-.estado-vazio p { color: var(--text-sec); font-size: 14px; margin-bottom: 8px; line-height: 1.45; }
-.estado-vazio .link-btn { font-size: 13.5px; }
+.estado-vazio { text-align: center; padding: 22px 16px; margin-bottom: 12px; background: var(--surface); border: 1.5px dashed #DCE3EC; border-radius: var(--raio-superficie); }
+.estado-vazio p { color: var(--text-sec); font-size: 14px; margin-bottom: 6px; line-height: 1.45; max-width: 34ch; margin-left: auto; margin-right: auto; }
+.estado-vazio .link-btn { font-size: 14px; }
 
 /* Boas-vindas sem veículo: some com as abas e o que depende de um carro selecionado */
 #sem-veiculo { display: none; text-align: center; background: var(--surface); border-radius: 26px; padding: 36px 24px; margin-top: 12px; box-shadow: var(--shadow); }
 #sem-veiculo img { border-radius: 20px; margin-bottom: 14px; }
-#sem-veiculo h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
-#sem-veiculo p { color: var(--text-sec); font-size: 14.5px; line-height: 1.5; margin: 0 auto 20px; max-width: 340px; }
+#sem-veiculo h2 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
+#sem-veiculo p { color: var(--text-sec); font-size: 15px; line-height: 1.5; margin: 0 auto 20px; max-width: 340px; }
 #sem-veiculo .btn { max-width: 280px; }
 body.sem-veiculo #sem-veiculo { display: block; }
 body.sem-veiculo .tab-view,
@@ -422,28 +536,71 @@ body.sem-veiculo [data-precisa-veiculo] { display: none !important; }
 .tab-view { display: none; }
 .tab-view.active { display: block; }
 
-/* Desktop Responsivo */
+/* ==================== Barra inferior (celular) ==================== */
+/* Encostada embaixo, de ponta a ponta, respeitando a área segura do iPhone (como uma tab bar nativa) */
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px 4px env(safe-area-inset-bottom);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    z-index: 30;
+}
+.nav-item {
+    position: relative;
+    min-height: var(--altura-nav);
+    background: none;
+    border: none;
+    color: var(--text-sec);
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 2px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.nav-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.nav-item svg { width: 22px; height: 22px; }
+.nav-item.active { color: var(--primary); font-weight: 700; }
+/* Marca da aba atual: um traço curto no topo, acima do ícone */
+.nav-item.active::before { content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--primary); }
+
+/* ==================== Desktop ==================== */
 @media (min-width: 768px) {
     body:not(.auth-body) { padding-bottom: 30px; padding-left: 230px; }
     body.sem-veiculo { padding-left: 0; }
+    .topbar, .container { padding-left: 24px; padding-right: 24px; }
     .bottom-nav {
         top: 0;
         bottom: 0;
-        left: 0;
-        transform: none;
+        right: auto;
         width: 230px;
-        max-width: none;
-        border-radius: 0;
+        display: flex;
         flex-direction: column;
         justify-content: flex-start;
-        gap: 8px;
-        padding: 28px 16px;
-        box-shadow: none;
+        gap: 4px;
+        padding: 28px 14px;
+        border-top: none;
         border-right: 1px solid var(--border);
     }
-    .nav-item { flex-direction: row; font-size: 14px; padding: 13px 16px; border-radius: 14px; width: 100%; gap: 12px; }
+    .nav-item { flex-direction: row; justify-content: flex-start; min-height: var(--toque); font-size: 14.5px; padding: 10px 14px; border-radius: 12px; width: 100%; gap: 12px; }
+    .nav-item.active { background: var(--primary-soft); }
+    .nav-item.active::before { display: none; }
+    .quick-row { gap: 12px; max-width: 520px; }
     .modal-backdrop { align-items: center; }
     .modal { border-radius: 26px; }
+    .modal::before { display: none; }
+    .modal h3 { margin-top: 24px; }
+    .acoes-modal { padding-bottom: 20px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 }
 

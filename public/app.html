@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>DiCar - Diário do Carro</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -17,13 +17,13 @@
     <div class="brand-area">
         <img src="/img/icon-192.png" alt="DiCar" width="42" height="42">
         <div class="brand-texts">
-            <small>Minha Garagem</small>
+            <small>Minha garagem</small>
             <div class="car-select-wrap">
                 <select id="select-veiculo" aria-label="Veículo selecionado" data-ao-mudar="trocarVeiculo"></select>
             </div>
         </div>
     </div>
-    <div style="display:flex; gap:8px;">
+    <div class="topbar-acoes">
         <button class="icon-btn" data-precisa-veiculo title="Editar carro atual" aria-label="Editar carro atual" data-acao="editarVeiculoAtual">
             <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
@@ -79,18 +79,19 @@
         </div>
 
         <div class="section-header">
-            <h3>Próximas Manutenções</h3>
-            <button type="button" class="btn btn-outline btn-sm" data-acao="abrirModalKm" aria-label="Atualizar quilometragem do carro">
-                <span id="km-atual-texto">KM não informado</span> · Atualizar
+            <h3>Próximas manutenções</h3>
+            <button type="button" class="chip-km" data-acao="abrirModalKm" aria-label="Atualizar quilometragem do carro">
+                <span id="km-atual-texto">KM não informado</span>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
             </button>
         </div>
-        <div id="lista-lembretes"></div>
+        <div id="lista-lembretes" class="lista"></div>
 
         <div class="section-header">
-            <h3>Últimas Manutenções</h3>
+            <h3>Últimas manutenções</h3>
             <button class="link-btn" data-acao="mudarAba" data-aba="tab-historico">Ver todas</button>
         </div>
-        <div id="lista-ultimas-manutencoes"></div>
+        <div id="lista-ultimas-manutencoes" class="lista"></div>
     </section>
 
     <!-- ABA 2: PENDÊNCIAS -->
@@ -99,16 +100,16 @@
             <h3>O que falta fazer</h3>
             <button class="btn btn-primary btn-sm" data-acao="abrirModalPendencia">+ Nova</button>
         </div>
-        <div id="lista-pendencias"></div>
+        <div id="lista-pendencias" class="lista"></div>
     </section>
 
     <!-- ABA 3: HISTÓRICO -->
     <section id="tab-historico" class="tab-view">
         <div class="section-header">
-            <h3>Histórico de Serviços</h3>
+            <h3>Histórico de serviços</h3>
             <button class="btn btn-primary btn-sm" data-acao="abrirModalManutencao">+ Registrar</button>
         </div>
-        <div id="lista-historico"></div>
+        <div id="lista-historico" class="lista"></div>
     </section>
 
     <!-- ABA 4: CUSTOS & PARCELAS -->
@@ -116,29 +117,29 @@
         <div id="box-financiamento"></div>
 
         <div class="section-header">
-            <h3>Controle Mensal</h3>
-            <input type="month" id="filtro-mes" style="width:auto; padding:8px 12px;" data-ao-mudar="carregarCustos">
+            <h3>Controle mensal</h3>
+            <input type="month" id="filtro-mes" class="seletor-compacto" aria-label="Mês do controle" data-ao-mudar="carregarCustos">
         </div>
 
-        <div class="section-header" style="margin-top:14px;">
-            <h3 style="font-size:14px; color:var(--text-sec);">Despesas Fixas (Seguro, etc.)</h3>
+        <div class="section-header subsecao">
+            <h3>Despesas fixas</h3>
             <button class="btn btn-outline btn-sm" data-acao="abrirModalFixo">+ Fixo</button>
         </div>
-        <div id="lista-fixos"></div>
+        <div id="lista-fixos" class="lista"></div>
 
-        <div class="section-header" style="margin-top:18px;">
-            <h3 style="font-size:14px; color:var(--text-sec);">Combustível (<span id="total-gasolina" style="color:var(--text);">R$ 0,00</span>)</h3>
+        <div class="section-header subsecao">
+            <h3>Combustível <span id="total-gasolina" class="total-subsecao">R$ 0,00</span></h3>
             <button class="btn btn-outline btn-sm" data-acao="abrirModalAbastecimento">+ Abastecer</button>
         </div>
         <div id="box-consumo"></div>
-        <div id="lista-abastecimentos"></div>
+        <div id="lista-abastecimentos" class="lista"></div>
     </section>
 
     <!-- ABA 5: RELATÓRIO -->
     <section id="tab-relatorio" class="tab-view">
         <div class="section-header">
             <h3>Relatório anual</h3>
-            <select id="filtro-ano" aria-label="Ano do relatório" style="width:auto; padding:8px 12px;" data-ao-mudar="carregarRelatorio"></select>
+            <select id="filtro-ano" class="seletor-compacto" aria-label="Ano do relatório" data-ao-mudar="carregarRelatorio"></select>
         </div>
         <div id="box-relatorio"></div>
 
@@ -146,7 +147,7 @@
             <h3>Extrato completo</h3>
         </div>
         <div class="item-card col">
-            <p class="item-meta" style="margin-bottom:12px;">Todo o histórico do carro (manutenções, combustível, despesas fixas e parcelas pagas) numa planilha. O Excel vem formatado, com totais e filtros; o CSV abre em qualquer programa.</p>
+            <p class="item-meta extrato-texto">Todo o histórico do carro (manutenções, combustível, despesas fixas e parcelas pagas) numa planilha. O Excel vem formatado, com totais e filtros; o CSV abre em qualquer programa.</p>
             <div class="botoes-extrato">
                 <button type="button" class="btn btn-primary" data-formato="xlsx" data-acao="baixarExtrato">Baixar Excel (.xlsx)</button>
                 <button type="button" class="btn btn-outline" data-formato="csv" data-acao="baixarExtrato">Baixar CSV</button>
@@ -155,7 +156,7 @@
     </section>
 </main>
 
-<!-- BARRA INFERIOR FLUTUANTE -->
+<!-- BARRA INFERIOR -->
 <nav class="bottom-nav" aria-label="Navegação principal">
     <button class="nav-item active" aria-current="page" data-acao="mudarAba" data-aba="tab-inicio">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -182,10 +183,10 @@
 <!-- MODAL: VEÍCULO (CRIAR / EDITAR) -->
 <div id="modal-veiculo" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-veiculo" tabindex="-1">
-        <h3 id="titulo-modal-veiculo">Adicionar Veículo</h3>
+        <h3 id="titulo-modal-veiculo">Adicionar veículo</h3>
         <form id="form-veiculo">
             <input type="hidden" id="v-id">
-            <div class="form-group"><label for="v-modelo">Modelo (ex: VW Gol G3)</label><input type="text" id="v-modelo" required></div>
+            <div class="form-group"><label for="v-modelo">Modelo (ex.: VW Gol G3)</label><input type="text" id="v-modelo" required></div>
             <div class="form-group"><label for="v-ano">Ano</label><input type="number" id="v-ano" required value="2004"></div>
             <div class="form-group"><label for="v-km">Quilometragem atual (opcional)</label><input type="number" id="v-km" min="0" inputmode="numeric" placeholder="Ex: 145000"></div>
             <label class="check-box-row">
@@ -193,18 +194,18 @@
                 <span>Carro financiado ou parcelado?</span>
             </label>
             <div id="campos-fin" class="hidden">
-                <div class="form-group"><label for="v-total">Valor Total Financiado (R$)</label><input type="number" step="0.01" id="v-total"></div>
+                <div class="form-group"><label for="v-total">Valor total financiado (R$)</label><input type="number" step="0.01" id="v-total"></div>
                 <div class="grid-2">
-                    <div class="form-group"><label for="v-parcela">Parcela Base (R$)</label><input type="number" step="0.01" id="v-parcela"></div>
-                    <div class="form-group"><label for="v-qtd">Qtd. Parcelas</label><input type="number" id="v-qtd"></div>
+                    <div class="form-group"><label for="v-parcela">Valor da parcela (R$)</label><input type="number" step="0.01" id="v-parcela"></div>
+                    <div class="form-group"><label for="v-qtd">Número de parcelas</label><input type="number" id="v-qtd"></div>
                 </div>
             </div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
-            <div id="box-excluir-veiculo" class="hidden" style="margin-top:14px; text-align:center;">
-                <button type="button" class="link-btn" style="color:var(--alta);" data-acao="deletarVeiculoAtual">Excluir este veículo</button>
+            <div id="box-excluir-veiculo" class="hidden excluir-veiculo">
+                <button type="button" class="link-btn link-perigo" data-acao="deletarVeiculoAtual">Excluir este veículo</button>
             </div>
         </form>
     </div>
@@ -213,7 +214,7 @@
 <!-- MODAL: PENDÊNCIA (CRIAR / EDITAR) -->
 <div id="modal-pendencia" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pendencia" tabindex="-1">
-        <h3 id="titulo-modal-pendencia">Nova Pendência</h3>
+        <h3 id="titulo-modal-pendencia">Nova pendência</h3>
         <form id="form-pendencia">
             <input type="hidden" id="p-id">
             <div class="form-group"><label for="p-titulo">O que precisa fazer?</label><input type="text" id="p-titulo" required placeholder="Ex: Revisar suspensão dianteira"></div>
@@ -224,7 +225,7 @@
                     <option value="BAIXA">Baixa (Detalhe / Estética)</option>
                 </select>
             </div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
@@ -235,7 +236,7 @@
 <!-- MODAL: CONCLUIR PENDÊNCIA -->
 <div id="modal-concluir" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-concluir" tabindex="-1">
-        <h3 id="titulo-concluir">Concluir Pendência</h3>
+        <h3 id="titulo-concluir">Concluir pendência</h3>
         <form id="form-concluir">
             <input type="hidden" id="conc-id">
             <label class="check-box-row">
@@ -244,29 +245,29 @@
             </label>
             <div id="conc-detalhes">
                 <div class="grid-2">
-                    <div class="form-group"><label for="conc-data">Data do Serviço</label><input type="date" id="conc-data"></div>
-                    <div class="form-group"><label for="conc-valor">Valor Peça/Serviço (opcional)</label><input type="number" step="0.01" id="conc-valor" placeholder="0,00"></div>
+                    <div class="form-group"><label for="conc-data">Data do serviço</label><input type="date" id="conc-data"></div>
+                    <div class="form-group"><label for="conc-valor">Peça ou serviço (R$, opcional)</label><input type="number" step="0.01" id="conc-valor" placeholder="0,00"></div>
                 </div>
                 <label class="check-box-row">
                     <input type="checkbox" id="conc-tem-mo" data-alterna="conc-box-mo">
                     <span>Gastou com mão de obra?</span>
                 </label>
                 <div id="conc-box-mo" class="form-group hidden">
-                    <label for="conc-mo">Valor da Mão de Obra (R$ - opcional)</label>
+                    <label for="conc-mo">Mão de obra (R$, opcional)</label>
                     <input type="number" step="0.01" id="conc-mo" placeholder="0,00">
                 </div>
-                <div class="form-group"><label for="conc-km">KM atual na troca (opcional)</label><input type="number" id="conc-km" placeholder="Ex: 145000"></div>
+                <div class="form-group"><label for="conc-km">KM no painel (opcional)</label><input type="number" id="conc-km" placeholder="Ex: 145000"></div>
                 <label class="check-box-row">
                     <input type="checkbox" id="conc-tem-prox" data-alterna="conc-box-prox">
                     <span>Sabe quando será a próxima troca?</span>
                 </label>
                 <div id="conc-box-prox" class="grid-2 hidden">
-                    <div class="form-group"><label for="conc-data-prox">Mês e Ano previsto</label><input type="month" id="conc-data-prox"></div>
-                    <div class="form-group"><label for="conc-km-prox">Ou com quantos KM</label><input type="number" id="conc-km-prox" placeholder="Ex: 155000"></div>
+                    <div class="form-group"><label for="conc-data-prox">Mês previsto</label><input type="month" id="conc-data-prox"></div>
+                    <div class="form-group"><label for="conc-km-prox">Ou com quantos km</label><input type="number" id="conc-km-prox" placeholder="Ex: 155000"></div>
                 </div>
-                <div class="form-group"><label for="conc-link">Link da Nota no Drive (opcional)</label><input type="url" id="conc-link" placeholder="https://drive.google.com/..."></div>
+                <div class="form-group"><label for="conc-link">Link da nota no Drive (opcional)</label><input type="url" id="conc-link" placeholder="https://drive.google.com/..."></div>
             </div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar</button>
             </div>
@@ -277,13 +278,13 @@
 <!-- MODAL: MANUTENÇÃO (CRIAR / EDITAR) -->
 <div id="modal-manutencao" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-manutencao" tabindex="-1">
-        <h3 id="titulo-modal-manutencao">Registrar Manutenção</h3>
+        <h3 id="titulo-modal-manutencao">Registrar manutenção</h3>
         <form id="form-manutencao">
             <input type="hidden" id="m-id">
             <div class="form-group"><label for="m-titulo">O que foi feito?</label><input type="text" id="m-titulo" required placeholder="Ex: Troca de óleo e filtro"></div>
             <div class="grid-2">
-                <div class="form-group"><label for="m-data">Data do Serviço</label><input type="date" id="m-data" required></div>
-                <div class="form-group"><label for="m-valor">Valor Pago (opcional)</label><input type="number" step="0.01" id="m-valor" placeholder="0,00"></div>
+                <div class="form-group"><label for="m-data">Data do serviço</label><input type="date" id="m-data" required></div>
+                <div class="form-group"><label for="m-valor">Peça ou serviço (R$, opcional)</label><input type="number" step="0.01" id="m-valor" placeholder="0,00"></div>
             </div>
 
             <label class="check-box-row">
@@ -291,23 +292,23 @@
                 <span>Gastou com mão de obra?</span>
             </label>
             <div id="m-box-mo" class="form-group hidden">
-                <label for="m-mo">Valor da Mão de Obra (R$ - opcional)</label>
+                <label for="m-mo">Mão de obra (R$, opcional)</label>
                 <input type="number" step="0.01" id="m-mo" placeholder="0,00">
             </div>
 
-            <div class="form-group"><label for="m-km">KM atual da troca (opcional)</label><input type="number" id="m-km" placeholder="Ex: 145000"></div>
+            <div class="form-group"><label for="m-km">KM no painel (opcional)</label><input type="number" id="m-km" placeholder="Ex: 145000"></div>
 
             <label class="check-box-row">
                 <input type="checkbox" id="m-tem-prox" data-alterna="m-box-prox">
                 <span>Sabe quando será a próxima troca?</span>
             </label>
             <div id="m-box-prox" class="grid-2 hidden">
-                <div class="form-group"><label for="m-data-prox">Mês e Ano previsto</label><input type="month" id="m-data-prox"></div>
-                <div class="form-group"><label for="m-km-prox">Ou com quantos KM</label><input type="number" id="m-km-prox" placeholder="Ex: 155000"></div>
+                <div class="form-group"><label for="m-data-prox">Mês previsto</label><input type="month" id="m-data-prox"></div>
+                <div class="form-group"><label for="m-km-prox">Ou com quantos km</label><input type="number" id="m-km-prox" placeholder="Ex: 155000"></div>
             </div>
 
-            <div class="form-group"><label for="m-link">Link Comprovante Drive (opcional)</label><input type="url" id="m-link" placeholder="https://drive.google.com/..."></div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="form-group"><label for="m-link">Link da nota no Drive (opcional)</label><input type="url" id="m-link" placeholder="https://drive.google.com/..."></div>
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
@@ -318,12 +319,12 @@
 <!-- MODAL: PAGAR PARCELA -->
 <div id="modal-parcela" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-parcela-titulo" tabindex="-1">
-        <h3 id="modal-parcela-titulo">Registrar Parcela Paga</h3>
+        <h3 id="modal-parcela-titulo">Registrar parcela paga</h3>
         <form id="form-parcela">
-            <div class="form-group"><label for="parc-num">Número da Parcela</label><input type="number" id="parc-num" required></div>
-            <div class="form-group"><label for="parc-valor">Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="parc-valor" required></div>
-            <div class="form-group"><label for="parc-data">Data do Pagamento</label><input type="date" id="parc-data" required></div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="form-group"><label for="parc-num">Número da parcela</label><input type="number" id="parc-num" required></div>
+            <div class="form-group"><label for="parc-valor">Valor pago (R$)</label><input type="number" step="0.01" id="parc-valor" required></div>
+            <div class="form-group"><label for="parc-data">Data do pagamento</label><input type="date" id="parc-data" required></div>
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Confirmar</button>
             </div>
@@ -334,16 +335,16 @@
 <!-- MODAL: DESPESA FIXA (CRIAR / EDITAR) -->
 <div id="modal-fixo" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-fixo" tabindex="-1">
-        <h3 id="titulo-modal-fixo">Nova Despesa Fixa</h3>
+        <h3 id="titulo-modal-fixo">Nova despesa fixa</h3>
         <form id="form-fixo">
             <input type="hidden" id="f-id">
-            <div class="form-group"><label for="f-titulo">Descrição (ex: Seguro Auto)</label><input type="text" id="f-titulo" required></div>
+            <div class="form-group"><label for="f-titulo">Descrição (ex.: seguro do carro)</label><input type="text" id="f-titulo" required></div>
             <div class="grid-2">
-                <div class="form-group"><label for="f-valor">Valor Base (R$)</label><input type="number" step="0.01" id="f-valor" required></div>
-                <div class="form-group"><label for="f-dia">Dia Vencimento</label><input type="number" id="f-dia" value="10" required></div>
+                <div class="form-group"><label for="f-valor">Valor de cada mês (R$)</label><input type="number" step="0.01" id="f-valor" required></div>
+                <div class="form-group"><label for="f-dia">Dia do vencimento</label><input type="number" id="f-dia" value="10" required></div>
             </div>
-            <div class="form-group"><label for="f-link">Link da Pasta do Google Drive (opcional)</label><input type="url" id="f-link" placeholder="https://drive.google.com/drive/folders/..."></div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="form-group"><label for="f-link">Link da pasta no Google Drive (opcional)</label><input type="url" id="f-link" placeholder="https://drive.google.com/drive/folders/..."></div>
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
@@ -354,24 +355,24 @@
 <!-- MODAL: PAGAR DESPESA FIXA (SEM POP-UP NATIVO, COM BOTÃO PARA PASTA DO DRIVE) -->
 <div id="modal-pagar-fixo" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-pagar-fixo" tabindex="-1">
-        <h3 id="titulo-pagar-fixo">Confirmar Pagamento</h3>
+        <h3 id="titulo-pagar-fixo">Confirmar pagamento</h3>
         <form id="form-pagar-fixo">
             <input type="hidden" id="pf-id">
             <div class="grid-2">
-                <div class="form-group"><label for="pf-valor">Valor Pago Neste Mês (R$)</label><input type="number" step="0.01" id="pf-valor" required></div>
-                <div class="form-group"><label for="pf-data">Data do Pagamento</label><input type="date" id="pf-data" required></div>
+                <div class="form-group"><label for="pf-valor">Valor pago (R$)</label><input type="number" step="0.01" id="pf-valor" required></div>
+                <div class="form-group"><label for="pf-data">Data do pagamento</label><input type="date" id="pf-data" required></div>
             </div>
 
-            <div id="pf-box-drive" class="hidden" style="background:var(--primary-soft); padding:14px; border-radius:16px; margin-bottom:16px;">
-                <p style="font-size:13px; color:var(--text); font-weight:600; margin-bottom:8px;">Deseja anexar o comprovante ou nota fiscal?</p>
-                <a id="pf-btn-drive" href="#" target="_blank" class="btn btn-outline btn-sm" style="background:#fff; width:100%; justify-content:center; color:var(--primary); border-color:var(--primary);">
-                    Abrir Pasta no Google Drive ↗
+            <div id="pf-box-drive" class="hidden drive-box">
+                <p>Quer guardar o comprovante ou a nota fiscal?</p>
+                <a id="pf-btn-drive" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm btn-drive">
+                    Abrir pasta no Google Drive
                 </a>
             </div>
 
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Confirmar Pagamento</button>
+                <button type="submit" class="btn btn-primary">Confirmar pagamento</button>
             </div>
         </form>
     </div>
@@ -385,9 +386,9 @@
             <div class="form-group">
                 <label for="km-atual">KM atual no painel</label>
                 <input type="number" id="km-atual" min="0" max="9999999" inputmode="numeric" required placeholder="Ex: 145000">
-                <small style="color:var(--text-sec); font-size:12px; display:block; margin-top:6px;">Ao registrar abastecimentos e manutenções com KM, ele também é atualizado sozinho.</small>
+                <small class="dica-campo">Ao registrar abastecimentos e manutenções com KM, ele também é atualizado sozinho.</small>
             </div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
@@ -398,11 +399,11 @@
 <!-- MODAL: ABASTECIMENTO (CRIAR / EDITAR) -->
 <div id="modal-abastecimento" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-abast" tabindex="-1">
-        <h3 id="titulo-modal-abast">Registrar Abastecimento</h3>
+        <h3 id="titulo-modal-abast">Registrar abastecimento</h3>
         <form id="form-abastecimento">
             <input type="hidden" id="a-id">
             <div class="form-group"><label for="a-data">Data</label><input type="date" id="a-data" required></div>
-            <div class="form-group"><label for="a-valor">Valor Abastecido (R$)</label><input type="number" step="0.01" id="a-valor" required></div>
+            <div class="form-group"><label for="a-valor">Valor abastecido (R$)</label><input type="number" step="0.01" id="a-valor" required></div>
             <div class="grid-2">
                 <div class="form-group"><label for="a-litros">Litros (opcional)</label><input type="number" step="0.01" min="0" id="a-litros" inputmode="decimal" placeholder="Ex: 38,5"></div>
                 <div class="form-group"><label for="a-km">KM no painel (opcional)</label><input type="number" min="0" id="a-km" inputmode="numeric" placeholder="Ex: 145300"></div>
@@ -411,8 +412,8 @@
                 <input type="checkbox" id="a-cheio">
                 <span>Encheu o tanque?</span>
             </label>
-            <p style="color:var(--text-sec); font-size:12px; margin:-6px 0 12px;">Com litros, KM e tanque cheio o DiCar calcula o consumo (km/l) do carro.</p>
-            <div style="display:flex; gap:10px; margin-top:8px;">
+            <p class="dica-campo dica-bloco">Com litros, KM e tanque cheio o DiCar calcula o consumo (km/l) do carro.</p>
+            <div class="acoes-modal">
                 <button type="button" class="btn btn-outline" data-acao="fecharModais">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
@@ -421,19 +422,19 @@
 </div>
 
 <!-- Caixa de mensagem (erros e avisos) -->
-<div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
-    <div class="modal" role="alertdialog" aria-modal="true" aria-describedby="msg-texto" tabindex="-1" style="border-radius:24px; max-width:360px; text-align:center;">
-        <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
+<div id="msg-modal" class="modal-backdrop dialogo-fundo">
+    <div class="modal dialogo" role="alertdialog" aria-modal="true" aria-describedby="msg-texto" tabindex="-1">
+        <p id="msg-texto" class="dialogo-texto"></p>
         <button type="button" class="btn btn-primary" data-acao="fecharAviso">OK</button>
     </div>
 </div>
 
 <!-- Confirmação de ações destrutivas (no lugar do diálogo nativo do navegador) -->
-<div id="modal-confirmar" class="modal-backdrop" style="align-items:center; padding:20px;">
-    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" tabindex="-1" style="border-radius:24px; max-width:380px; text-align:center;">
+<div id="modal-confirmar" class="modal-backdrop dialogo-fundo">
+    <div class="modal dialogo" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" tabindex="-1">
         <h3 id="confirmar-titulo">Tem certeza?</h3>
-        <p id="confirmar-texto" style="font-size:14.5px; color:var(--text-sec); margin-bottom:20px;"></p>
-        <div style="display:flex; gap:10px;">
+        <p id="confirmar-texto" class="dialogo-texto dialogo-texto-sec"></p>
+        <div class="acoes-modal">
             <button type="button" class="btn btn-outline" id="confirmar-nao">Cancelar</button>
             <button type="button" class="btn btn-danger" id="confirmar-sim">Excluir</button>
         </div>

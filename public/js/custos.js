@@ -1,5 +1,5 @@
 // Aba Custos: financiamento e parcelas, despesas fixas, abastecimentos e consumo.
-import { formatarKm, proximaParcela, esc, urlSegura } from './util.js';
+import { formatarKm, proximaParcela, esc, urlSegura, leitura, leituraMoeda } from './util.js';
 import { estado, api, aoEnviar, hoje, registros, guardar, buscar, estadoVazio, linkExterno, moeda, decimal, svgEdit, svgDel } from './nucleo.js';
 import { abrirModal, fecharModais, confirmar } from './modais.js';
 import { atualizarResumo } from './painel.js';
@@ -34,25 +34,27 @@ export async function carregarFinanciamento() {
     const pct = Math.min(100, (fin.totalPago / fin.veiculo.valor_total_financiado) * 100 || 0);
 
     const ultimasParcelas = fin.parcelas.slice(0, 3).map(p => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; margin-top:8px; border-top:1px solid var(--border); font-size:12.5px;">
-            <span>Parcela <strong>#${p.numero_parcela}</strong> • ${new Date(p.data_pagamento).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <strong>${moeda(p.valor_pago)}</strong>
+        <div class="parcela-linha">
+            <span>Parcela ${p.numero_parcela} <span class="parcela-data">${new Date(p.data_pagamento).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span></span>
+            <span class="parcela-valor">${moeda(p.valor_pago)}
                 <button type="button" class="mini-icon-btn del" title="Excluir parcela" aria-label="Excluir parcela" data-acao="deletarParcela" data-id="${p.id}">${svgDel}</button>
-            </div>
+            </span>
         </div>
     `).join('');
 
     box.innerHTML = `
-        <div class="item-card col">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h4>Financiamento (${fin.parcelas.length}/${fin.veiculo.parcelas_totais} pagas)</h4>
-                <button type="button" class="btn btn-primary btn-sm" data-acao="abrirModalParcela">Pagar Parcela</button>
+        <div class="item-card col financiamento">
+            <div class="financiamento-topo">
+                <div>
+                    <h4>Financiamento</h4>
+                    <span class="item-meta">${fin.parcelas.length} de ${fin.veiculo.parcelas_totais} parcelas pagas</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-acao="abrirModalParcela">Pagar parcela</button>
             </div>
             <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-sec);">
-                <span>Pago: <strong style="color:var(--text);">${moeda(fin.totalPago)}</strong></span>
-                <span>Restante: <strong style="color:var(--text);">${moeda(fin.restante)}</strong></span>
+            <div class="financiamento-saldos">
+                <div><small>Pago</small>${leituraMoeda(fin.totalPago)}</div>
+                <div><small>Falta pagar</small>${leituraMoeda(fin.restante)}</div>
             </div>
             ${ultimasParcelas}
         </div>`;
@@ -62,7 +64,7 @@ export async function carregarFinanciamento() {
 export function abrirModalFixo(id = null) {
     const f = buscar(registros.fixos, id);
     document.getElementById('f-id').value = f ? f.id : '';
-    document.getElementById('titulo-modal-fixo').innerText = f ? 'Editar Despesa Fixa' : 'Nova Despesa Fixa';
+    document.getElementById('titulo-modal-fixo').innerText = f ? 'Editar despesa fixa' : 'Nova despesa fixa';
     document.getElementById('f-titulo').value = f ? f.titulo : '';
     document.getElementById('f-valor').value = f ? f.valor_padrao : '';
     document.getElementById('f-dia').value = f ? f.dia_vencimento : 10;
@@ -106,7 +108,7 @@ export async function deletarFixo(id) {
 export function abrirModalAbastecimento(id = null) {
     const a = buscar(registros.abastecimentos, id);
     document.getElementById('a-id').value = a ? a.id : '';
-    document.getElementById('titulo-modal-abast').innerText = a ? 'Editar Abastecimento' : 'Registrar Abastecimento';
+    document.getElementById('titulo-modal-abast').innerText = a ? 'Editar abastecimento' : 'Registrar abastecimento';
     document.getElementById('a-data').value = a ? a.data_abastecimento.split('T')[0] : hoje();
     document.getElementById('a-valor').value = a ? a.valor : '';
     document.getElementById('a-litros').value = a && a.litros !== null ? a.litros : '';
@@ -132,11 +134,12 @@ export async function carregarCustos() {
     document.getElementById('lista-fixos').innerHTML = dados.fixos.map(f => `
         <div class="item-card">
             <div class="item-main">
-                <h4>${esc(f.titulo)} • Dia ${esc(f.dia_vencimento)}</h4>
+                <h4>${esc(f.titulo)}</h4>
                 <div class="item-meta">
-                    ${f.pagamento_id ? `<span class="badge badge-OK">Pago (${moeda(f.valor_pago)})</span>` : `Valor base: ${moeda(f.valor_padrao)}`}
-                    ${urlSegura(f.link_pasta_drive) ? ` • ${linkExterno(f.link_pasta_drive, 'Pasta Drive ↗')}` : ''}
+                    <span>Vence dia ${esc(f.dia_vencimento)}</span>
+                    ${f.pagamento_id ? `<span class="badge badge-OK">Pago ${moeda(f.valor_pago)}</span>` : `<span>${moeda(f.valor_padrao)}</span>`}
                 </div>
+                ${urlSegura(f.link_pasta_drive) ? `<div class="item-link">${linkExterno(f.link_pasta_drive, 'Pasta no Drive')}</div>` : ''}
             </div>
             <div class="item-right">
                 ${!f.pagamento_id
@@ -156,15 +159,14 @@ export async function carregarCustos() {
     document.getElementById('lista-abastecimentos').innerHTML = dados.abastecimentos.map(a => `
         <div class="item-card">
             <div class="item-main">
-                <h4>Abastecimento${a.tanque_cheio ? ' · tanque cheio' : ''}</h4>
-                <div class="item-meta">${[
-                    new Date(a.data_abastecimento).toLocaleDateString('pt-BR', { timeZone: 'UTC' }),
-                    a.litros ? `${decimal(a.litros)} L (${moeda(a.valor / a.litros)}/L)` : '',
-                    a.km ? formatarKm(a.km) : ''
-                ].filter(Boolean).join(' • ')}</div>
+                <h4>${new Date(a.data_abastecimento).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}${a.tanque_cheio ? ' <span class="badge badge-info">Tanque cheio</span>' : ''}</h4>
+                <div class="item-meta">
+                    ${a.litros ? `<span>${decimal(a.litros)} L</span><span>${moeda(a.valor / a.litros)}/L</span>` : ''}
+                    ${a.km ? `<span>${formatarKm(a.km)}</span>` : ''}
+                </div>
             </div>
             <div class="item-right">
-                <div class="price-tag">${moeda(a.valor)}</div>
+                <div class="price-tag">${leituraMoeda(a.valor)}</div>
                 <div class="action-icons">
                     <button type="button" class="mini-icon-btn" title="Editar" aria-label="Editar" data-acao="abrirModalAbastecimento" data-id="${a.id}">${svgEdit}</button>
                     <button type="button" class="mini-icon-btn del" title="Excluir" aria-label="Excluir" data-acao="deletarAbastecimento" data-id="${a.id}">${svgDel}</button>
@@ -184,9 +186,9 @@ export async function carregarConsumo() {
     }
     box.innerHTML = `
         <div class="item-card consumo-card">
-            <div><small>Consumo médio</small><strong>${decimal(c.media_km_por_litro)} km/l</strong></div>
-            <div><small>Custo por km</small><strong>${moeda(c.custo_por_km)}</strong></div>
-            <div><small>Último tanque</small><strong>${decimal(c.ultimo.km_por_litro)} km/l</strong><span>${formatarKm(c.ultimo.km_rodados)}</span></div>
+            <div><small>Consumo médio</small><strong>${leitura(decimal(c.media_km_por_litro), 'km/l')}</strong></div>
+            <div><small>Custo por km</small><strong>${leituraMoeda(c.custo_por_km)}</strong></div>
+            <div><small>Último tanque</small><strong>${leitura(decimal(c.ultimo.km_por_litro), 'km/l')}</strong><span>${formatarKm(c.ultimo.km_rodados)} rodados</span></div>
         </div>`;
 }
 

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>DiCar - Entrar</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -35,12 +35,12 @@
                 <button type="submit" class="btn btn-primary">Entrar</button>
             </form>
 
-            <div style="text-align:right; margin-top:10px;">
+            <div class="auth-link-direita">
                 <button class="link-btn" data-acao="mostrarTela" data-tela="view-esqueci">Esqueci minha senha</button>
             </div>
 
             <div class="divider">ou</div>
-            <div id="google-btn-container" style="display:flex; justify-content:center; margin-bottom:14px;"></div>
+            <div id="google-btn-container" class="google-btn"></div>
 
             <button class="btn btn-outline" data-acao="mostrarTela" data-tela="view-cadastro">Criar nova conta</button>
         </div>
@@ -55,23 +55,23 @@
                     <input type="password" id="cad-senha" required minlength="8"
                            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}"
                            title="Mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.">
-                    <small style="color:var(--text-sec); font-size:11px; display:block; margin-top:4px;">
+                    <small class="dica-campo">
                         Mín. 8 caracteres: maiúscula, minúscula, número e símbolo (ex: @, #, !).
                     </small>
                 </div>
-                <button type="submit" class="btn btn-primary">Enviar Código de Verificação</button>
+                <button type="submit" class="btn btn-primary">Enviar código de verificação</button>
             </form>
-            <div style="text-align:center; margin-top:14px;">
+            <div class="auth-link-centro">
                 <button class="link-btn" data-acao="mostrarTela" data-tela="view-login">Já tenho conta</button>
             </div>
         </div>
 
         <!-- TELA VERIFICAR CÓDIGO -->
         <div id="view-verificar" class="hidden">
-            <p style="font-size:14px; color:var(--text-sec); margin-bottom:14px;">Digite o código de 6 dígitos enviado para <strong id="email-verificando"></strong>.</p>
+            <p class="auth-texto">Digite o código de 6 dígitos enviado para <strong id="email-verificando"></strong>.</p>
             <form id="form-verificar">
                 <div class="form-group"><label for="cod-verificacao">Código de 6 dígitos</label><input type="text" id="cod-verificacao" maxlength="6" required placeholder="000000"></div>
-                <button type="submit" class="btn btn-primary">Confirmar e Entrar</button>
+                <button type="submit" class="btn btn-primary">Confirmar e entrar</button>
             </form>
         </div>
 
@@ -79,24 +79,24 @@
         <div id="view-esqueci" class="hidden">
             <form id="form-esqueci">
                 <div class="form-group"><label for="esq-email">Seu e-mail cadastrado</label><input type="email" id="esq-email" required></div>
-                <button type="submit" class="btn btn-primary">Enviar Código de Recuperação</button>
+                <button type="submit" class="btn btn-primary">Enviar código de recuperação</button>
             </form>
-            <div id="box-redefinir" class="hidden" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+            <div id="box-redefinir" class="hidden auth-etapa">
                 <form id="form-redefinir">
                     <div class="form-group"><label for="red-codigo">Código recebido</label><input type="text" id="red-codigo" maxlength="6" required></div>
                     <div class="form-group">
-                        <label for="red-senha">Nova Senha</label>
+                        <label for="red-senha">Nova senha</label>
                         <input type="password" id="red-senha" minlength="8" required
                                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}"
                                title="Mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.">
-                        <small style="color:var(--text-sec); font-size:11px; display:block; margin-top:4px;">
+                        <small class="dica-campo">
                             Mín. 8 caracteres: maiúscula, minúscula, número e símbolo (ex: @, #, !).
                         </small>
                     </div>
-                    <button type="submit" class="btn btn-primary">Salvar Nova Senha</button>
+                    <button type="submit" class="btn btn-primary">Salvar nova senha</button>
                 </form>
             </div>
-            <div style="text-align:center; margin-top:14px;">
+            <div class="auth-link-centro">
                 <button class="link-btn" data-acao="mostrarTela" data-tela="view-login">Voltar ao login</button>
             </div>
         </div>
@@ -104,9 +104,9 @@
 </div>
 
 <!-- Caixa de mensagem customizada -->
-<div id="msg-modal" class="modal-backdrop" style="align-items:center; padding:20px;">
-    <div class="modal" role="alertdialog" aria-modal="true" aria-describedby="msg-texto" tabindex="-1" style="border-radius:24px; max-width:360px; text-align:center;">
-        <p id="msg-texto" style="font-size:15px; font-weight:600; margin-bottom:18px; color:var(--text);"></p>
+<div id="msg-modal" class="modal-backdrop dialogo-fundo">
+    <div class="modal dialogo" role="alertdialog" aria-modal="true" aria-describedby="msg-texto" tabindex="-1">
+        <p id="msg-texto" class="dialogo-texto"></p>
         <button type="button" class="btn btn-primary" data-acao="fecharAviso">OK</button>
     </div>
 </div>

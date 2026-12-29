@@ -106,10 +106,10 @@ function iniciarGoogleLogin() {
             ux_mode: 'redirect',
             login_uri: window.location.origin + '/api/auth/google-redirect'
         });
-        window.google.accounts.id.renderButton(
-            document.getElementById('google-btn-container'),
-            { theme: 'outline', size: 'large', width: 344 }
-        );
+        // Mesma largura dos campos do cartão (o Google aceita de 200 a 400 px)
+        const container = document.getElementById('google-btn-container');
+        const largura = Math.max(200, Math.min(400, Math.floor(container.getBoundingClientRect().width)));
+        window.google.accounts.id.renderButton(container, { theme: 'outline', size: 'large', width: largura });
     } else {
         setTimeout(iniciarGoogleLogin, 300);
     }

@@ -77,6 +77,24 @@ export function textoLembrete(l) {
     return partes.join(' · ');
 }
 
+// Leitura de painel: número com tipo de verdade e a unidade menor ao lado (CSS: .leitura / .unidade).
+// Recebem só números e unidades fixas do código, nunca texto do usuário.
+export function leitura(numero, unidade, { antes = false } = {}) {
+    const un = `<span class="unidade">${unidade}</span>`;
+    return `<span class="leitura">${antes ? un : ''}${numero}${antes ? '' : un}</span>`;
+}
+
+// 1290 -> R$ 1.290,00 com o "R$" como unidade
+export function leituraMoeda(valor) {
+    const numero = Number(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return leitura(numero, 'R$', { antes: true });
+}
+
+// 150000 -> 150.000 km
+export function leituraKm(km) {
+    return leitura(Number(km).toLocaleString('pt-BR'), 'km');
+}
+
 // Topo "redondo" do eixo do gráfico: o menor 1, 2, 2,5 ou 5 × 10^n que cobre o maior valor (1.730 -> 2.000)
 export function topoDoEixo(maximo) {
     if (!(maximo > 0)) return 0;

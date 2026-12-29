@@ -1,5 +1,5 @@
 // Manutenções: histórico, últimas do Início, cadastro e edição.
-import { esc, urlSegura } from './util.js';
+import { esc, urlSegura, formatarKm, leituraMoeda } from './util.js';
 import { estado, api, aoEnviar, hoje, registros, guardar, buscar, estadoVazio, linkExterno, moeda, svgEdit, svgDel } from './nucleo.js';
 import { abrirModal, fecharModais, confirmar } from './modais.js';
 import { atualizarResumo } from './painel.js';
@@ -7,7 +7,7 @@ import { atualizarResumo } from './painel.js';
 export function abrirModalManutencao(id = null, tituloSugerido = '') {
     const m = buscar(registros.manutencoes, id);
     document.getElementById('m-id').value = m ? m.id : '';
-    document.getElementById('titulo-modal-manutencao').innerText = m ? 'Editar Manutenção' : 'Registrar Manutenção';
+    document.getElementById('titulo-modal-manutencao').innerText = m ? 'Editar manutenção' : 'Registrar manutenção';
     document.getElementById('m-titulo').value = m ? m.titulo : tituloSugerido;
     document.getElementById('m-data').value = m ? m.data_servico.split('T')[0] : hoje();
     document.getElementById('m-valor').value = (m && Number(m.valor) > 0) ? m.valor : '';
@@ -41,9 +41,10 @@ export async function carregarManutencoes() {
     atualizarResumo();
     const renderItem = (m) => {
         const total = Number(m.valor || 0) + Number(m.valor_mao_obra || 0);
+        // Próxima troca: por mês e/ou por km (o que vier primeiro)
         const proxTxt = [
-            m.data_proxima ? `Prev: ${esc(m.data_proxima.split('-').reverse().join('/'))}` : '',
-            m.km_proxima ? `Próx: ${Number(m.km_proxima).toLocaleString()} km` : ''
+            m.data_proxima ? esc(m.data_proxima.split('-').reverse().join('/')) : '',
+            m.km_proxima ? formatarKm(m.km_proxima) : ''
         ].filter(Boolean).join(' ou ');
 
         return `
@@ -51,14 +52,14 @@ export async function carregarManutencoes() {
             <div class="item-main">
                 <h4>${esc(m.titulo)}</h4>
                 <div class="item-meta">
-                    ${new Date(m.data_servico).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                    ${m.km_servico ? ` • ${Number(m.km_servico).toLocaleString()} km` : ''}
-                    ${proxTxt ? `<br><span style="color:var(--primary); font-weight:600;">${proxTxt}</span>` : ''}
-                    ${urlSegura(m.link_comprovante) ? `<br>${linkExterno(m.link_comprovante, 'Ver nota no Drive ↗')}` : ''}
+                    <span>${new Date(m.data_servico).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span>
+                    ${m.km_servico ? `<span>${formatarKm(m.km_servico)}</span>` : ''}
                 </div>
+                ${proxTxt ? `<div class="item-proxima">Próxima troca: ${proxTxt}</div>` : ''}
+                ${urlSegura(m.link_comprovante) ? `<div class="item-link">${linkExterno(m.link_comprovante, 'Ver nota no Drive')}</div>` : ''}
             </div>
             <div class="item-right">
-                ${total > 0 ? `<div class="price-tag">${moeda(total)}${Number(m.valor_mao_obra) > 0 ? `<span class="price-sub">M.O: ${moeda(m.valor_mao_obra)}</span>` : ''}</div>` : ''}
+                ${total > 0 ? `<div class="price-tag">${leituraMoeda(total)}${Number(m.valor_mao_obra) > 0 ? `<span class="price-sub">Mão de obra ${moeda(m.valor_mao_obra)}</span>` : ''}</div>` : ''}
                 <div class="action-icons">
                     <button type="button" class="mini-icon-btn" title="Editar" aria-label="Editar" data-acao="abrirModalManutencao" data-id="${m.id}">${svgEdit}</button>
                     <button type="button" class="mini-icon-btn del" title="Excluir" aria-label="Excluir" data-acao="deletarManutencao" data-id="${m.id}">${svgDel}</button>

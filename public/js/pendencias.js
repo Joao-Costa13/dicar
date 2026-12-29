@@ -7,7 +7,7 @@ import { carregarManutencoes } from './manutencoes.js';
 export function abrirModalPendencia(id = null) {
     const item = buscar(registros.pendencias, id);
     document.getElementById('p-id').value = item ? item.id : '';
-    document.getElementById('titulo-modal-pendencia').innerText = item ? 'Editar Pendência' : 'Nova Pendência';
+    document.getElementById('titulo-modal-pendencia').innerText = item ? 'Editar pendência' : 'Nova pendência';
     document.getElementById('p-titulo').value = item ? item.titulo : '';
     document.getElementById('p-prioridade').value = item ? item.prioridade : 'MEDIA';
     abrirModal('modal-pendencia');
@@ -39,7 +39,7 @@ export async function carregarPendencias() {
                 <h4 style="margin-top:6px;">${esc(p.titulo)}</h4>
             </div>
             <div class="item-right">
-                <button type="button" class="btn btn-primary btn-sm" data-acao="abrirConcluir" data-id="${p.id}">OK</button>
+                <button type="button" class="btn btn-primary btn-sm" data-acao="abrirConcluir" data-id="${p.id}">Concluir</button>
                 <div class="action-icons">
                     <button type="button" class="mini-icon-btn" title="Editar" aria-label="Editar" data-acao="abrirModalPendencia" data-id="${p.id}">${svgEdit}</button>
                     <button type="button" class="mini-icon-btn del" title="Excluir" aria-label="Excluir" data-acao="deletarPendencia" data-id="${p.id}">${svgDel}</button>

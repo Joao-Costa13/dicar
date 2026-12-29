@@ -30,7 +30,7 @@ export async function iniciar() {
 
 export function abrirModalVeiculo(v = null) {
     document.getElementById('v-id').value = v ? v.id : '';
-    document.getElementById('titulo-modal-veiculo').innerText = v ? 'Editar Veículo' : 'Adicionar Veículo';
+    document.getElementById('titulo-modal-veiculo').innerText = v ? 'Editar veículo' : 'Adicionar veículo';
     document.getElementById('v-modelo').value = v ? v.modelo : '';
     document.getElementById('v-ano').value = v ? v.ano : 2004;
     const fin = v ? !!v.financiado : false;

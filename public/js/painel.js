@@ -1,5 +1,5 @@
 // Início: card de gastos do mês, lembretes de manutenção e hodômetro.
-import { esc, formatarKm, STATUS_LEMBRETE, textoLembrete } from './util.js';
+import { esc, leituraKm, leituraMoeda, STATUS_LEMBRETE, textoLembrete } from './util.js';
 import { estado, api, aoEnviar, hoje, moeda, estadoVazio } from './nucleo.js';
 import { abrirModal, fecharModais } from './modais.js';
 import { abrirModalManutencao } from './manutencoes.js';
@@ -14,12 +14,13 @@ export async function carregarResumo() {
     const nomeMes = new Date(ano, numeroMes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
 
     document.getElementById('hero-gasto-rotulo').innerText = `Gastos de ${nomeMes}`;
-    document.getElementById('hero-gasto-mes').innerText = moeda(resumo.total);
+    document.getElementById('hero-gasto-mes').innerHTML = leituraMoeda(resumo.total);
+    // Uma linha por categoria com gasto (nome à esquerda, valor à direita), em vez de um texto corrido
     const nomes = { combustivel: 'Combustível', fixos: 'Fixos', manutencoes: 'Manutenção', parcelas: 'Parcelas' };
-    document.getElementById('hero-gasto-detalhe').innerText = Object.entries(resumo.categorias)
+    document.getElementById('hero-gasto-detalhe').innerHTML = Object.entries(resumo.categorias)
         .filter(([, valor]) => valor > 0)
-        .map(([nome, valor]) => `${nomes[nome]} ${moeda(valor)}`)
-        .join(' · ');
+        .map(([nome, valor]) => `<span class="hero-categoria"><span>${nomes[nome]}</span><span>${moeda(valor)}</span></span>`)
+        .join('');
 }
 
 // ==================== LEMBRETES E HODÔMETRO ====================
@@ -30,7 +31,7 @@ export async function carregarLembretes() {
     const dados = await api(`/api/dados/${estado.veiculoAtivoId}/lembretes`);
     kmAtual = dados.km_atual;
     lembretesAtuais = dados.lembretes;
-    document.getElementById('km-atual-texto').innerText = kmAtual === null ? 'KM não informado' : formatarKm(kmAtual);
+    document.getElementById('km-atual-texto').innerHTML = kmAtual === null ? 'Informar KM' : leituraKm(kmAtual);
 
     const visiveis = lembretesAtuais.slice(0, 4);
     document.getElementById('lista-lembretes').innerHTML = visiveis.length ? visiveis.map((l, i) => {

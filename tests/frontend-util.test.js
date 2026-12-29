@@ -111,3 +111,13 @@ test('Fase 4: topo do eixo do gráfico é um valor redondo que cobre o maior mê
     assert.equal(topoDoEixo(1000), 1000);
     assert.equal(topoDoEixo(0), 0);
 });
+
+// ==================== Polimento visual: leituras de painel ====================
+const { leitura, leituraMoeda, leituraKm } = require('../public/js/util.js');
+
+test('visual: leitura separa número e unidade, com a unidade antes (R$) ou depois (km)', () => {
+    assert.equal(leituraMoeda(1290), '<span class="leitura"><span class="unidade">R$</span>1.290,00</span>');
+    assert.equal(leituraMoeda(null), '<span class="leitura"><span class="unidade">R$</span>0,00</span>');
+    assert.equal(leituraKm(150000), '<span class="leitura">150.000<span class="unidade">km</span></span>');
+    assert.equal(leitura('11,8', 'km/l'), '<span class="leitura">11,8<span class="unidade">km/l</span></span>');
+});

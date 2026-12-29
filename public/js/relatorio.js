@@ -1,5 +1,5 @@
 // Aba Relatório: gastos do ano por categoria e por mês, e download do extrato (Excel e CSV).
-import { esc, topoDoEixo } from './util.js';
+import { esc, topoDoEixo, leituraMoeda } from './util.js';
 import { estado, token, api, sair, moeda, estadoVazio, ESQUELETO, hoje, mostrarAviso } from './nucleo.js';
 
 // Cores das categorias: ordem fixa da paleta validada (ver --serie-* no style.css)
@@ -29,9 +29,9 @@ export async function carregarRelatorio() {
 
     // Números principais
     const destaques = [
-        ['Total do ano', moeda(r.total)],
-        ['Média por mês', r.media_mensal === null ? '—' : moeda(r.media_mensal)],
-        ['Custo por km', r.custo_por_km === null ? '—' : moeda(r.custo_por_km)]
+        ['Total do ano', leituraMoeda(r.total)],
+        ['Média por mês', r.media_mensal === null ? '—' : leituraMoeda(r.media_mensal)],
+        ['Custo por km', r.custo_por_km === null ? '—' : leituraMoeda(r.custo_por_km)]
     ].map(([rotulo, valor]) => `<div><small>${rotulo}</small><strong>${valor}</strong></div>`).join('');
 
     // Categorias: barra proporcional ao maior gasto do ano + valor e % escritos (legenda do gráfico)
