@@ -9,6 +9,10 @@ const carroDadosRoutes = require('./routes/carroDadosRoutes');
 const { ErroValidacao } = require('./validacao');
 
 const app = express();
+// Na Vercel há um proxy na frente, e ele sobrescreve o X-Forwarded-For com o IP real do cliente.
+// Sem isso, req.ip seria o IP do proxy e o rate limit por IP juntaria todos os usuários.
+// Fora da Vercel não confiamos no cabeçalho, que poderia ser forjado.
+if (process.env.VERCEL) app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));

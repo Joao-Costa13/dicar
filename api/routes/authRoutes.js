@@ -4,8 +4,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const nodemailer = require('nodemailer');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const db = require('../config/db');
+const MySQLRateLimitStore = require('../rateLimitStore');
 const { r, validar } = require('../validacao');
 
 const router = express.Router();
@@ -22,11 +23,32 @@ const transporter = nodemailer.createTransport({
     }
 });
 
+// Contadores ficam no banco (rate_limits) para valerem entre instâncias da Vercel.
+// Se o banco do rate limit falhar, a requisição segue: o limite de tentativas por
+// código (codigo_tentativas) continua protegendo contra força bruta.
+const opcoesLimiter = { standardHeaders: 'draft-8', legacyHeaders: false, passOnStoreError: true };
+
+// Por IP: todas as rotas de login, cadastro e código
 const limiterAuth = rateLimit({
+    ...opcoesLimiter,
     windowMs: 15 * 60 * 1000,
-    max: 15,
+    limit: 15,
+    store: new MySQLRateLimitStore({ prefixo: 'ip:' }),
     message: { erro: 'Muitas tentativas. Aguarde 15 minutos.' }
 });
+
+// Por e-mail: envio de códigos (evita bombardear a caixa de alguém e renovar
+// as tentativas de código indefinidamente). Precisa vir depois do validar().
+const limiterEnvioCodigo = rateLimit({
+    ...opcoesLimiter,
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    keyGenerator: (req) => req.dados.email,
+    store: new MySQLRateLimitStore({ prefixo: 'email:' }),
+    message: { erro: 'Muitos códigos enviados para este e-mail. Aguarde 1 hora.' }
+});
+
+const MAX_TENTATIVAS_CODIGO = 5;
 
 function gerarToken(usuario) {
     return jwt.sign({ id: usuario.id, email: usuario.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -41,8 +63,38 @@ function lerCookie(req, nome) {
 }
 
 function gerarCodigo6Digitos() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    return crypto.randomInt(100000, 1000000).toString();
 }
+
+// O código fica salvo só como hash: quem ler o banco não consegue usá-lo
+function hashCodigo(codigo) {
+    return crypto.createHash('sha256').update(codigo).digest('hex');
+}
+
+// Confere um código de cadastro ou de recuperação. Cada chamada consome uma tentativa,
+// reservada no banco antes da comparação (requisições em paralelo não furam o limite).
+// Devolve o usuário se o código estiver certo; null em qualquer outro caso.
+async function conferirCodigo(email, codigo, tipo) {
+    const [rows] = await db.query(
+        'SELECT *, (codigo_expira_em > NOW()) AS codigo_no_prazo FROM usuarios WHERE email = ? AND codigo_tipo = ?',
+        [email, tipo]
+    );
+    const usuario = rows[0];
+    if (!usuario || !usuario.codigo_no_prazo || !usuario.codigo_verificacao || usuario.codigo_verificacao.length !== 64) {
+        return null;
+    }
+
+    const [reserva] = await db.query(
+        'UPDATE usuarios SET codigo_tentativas = codigo_tentativas + 1 WHERE id = ? AND codigo_tentativas < ?',
+        [usuario.id, MAX_TENTATIVAS_CODIGO]
+    );
+    if (reserva.affectedRows === 0) return null;
+
+    const certo = crypto.timingSafeEqual(Buffer.from(hashCodigo(codigo)), Buffer.from(usuario.codigo_verificacao));
+    return certo ? usuario : null;
+}
+
+const LIMPA_CODIGO = 'codigo_verificacao = NULL, codigo_tipo = NULL, codigo_tentativas = 0, codigo_expira_em = NULL';
 
 function senhaForte(senha) {
     const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
@@ -108,7 +160,7 @@ async function enviarEmailCodigo(email, nome, codigo, assunto) {
 }
 
 // 1. Cadastro tradicional (envia código)
-router.post('/cadastro', limiterAuth, validar({ nome: r.texto(100), email: r.email(), senha: r.senha() }), async (req, res) => {
+router.post('/cadastro', limiterAuth, validar({ nome: r.texto(100), email: r.email(), senha: r.senha() }), limiterEnvioCodigo, async (req, res) => {
     const { nome, email, senha } = req.dados;
     if (!senhaForte(senha)) {
         return res.status(400).json({
@@ -127,13 +179,13 @@ router.post('/cadastro', limiterAuth, validar({ nome: r.texto(100), email: r.ema
 
         if (existentes.length > 0) {
             await db.query(
-                'UPDATE usuarios SET nome = ?, senha_hash = ?, codigo_verificacao = ?, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE email = ?',
-                [nome, senhaHash, codigo, email]
+                "UPDATE usuarios SET nome = ?, senha_hash = ?, codigo_verificacao = ?, codigo_tipo = 'CADASTRO', codigo_tentativas = 0, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE email = ?",
+                [nome, senhaHash, hashCodigo(codigo), email]
             );
         } else {
             await db.query(
-                'INSERT INTO usuarios (nome, email, senha_hash, verificado, codigo_verificacao, codigo_expira_em) VALUES (?, ?, ?, FALSE, ?, DATE_ADD(NOW(), INTERVAL 15 MINUTE))',
-                [nome, email, senhaHash, codigo]
+                "INSERT INTO usuarios (nome, email, senha_hash, verificado, codigo_verificacao, codigo_tipo, codigo_tentativas, codigo_expira_em) VALUES (?, ?, ?, FALSE, ?, 'CADASTRO', 0, DATE_ADD(NOW(), INTERVAL 15 MINUTE))",
+                [nome, email, senhaHash, hashCodigo(codigo)]
             );
         }
 
@@ -149,16 +201,12 @@ router.post('/cadastro', limiterAuth, validar({ nome: r.texto(100), email: r.ema
 router.post('/verificar-email', limiterAuth, validar({ email: r.email(), codigo: r.codigo() }), async (req, res) => {
     const { email, codigo } = req.dados;
     try {
-        const [rows] = await db.query(
-            'SELECT * FROM usuarios WHERE email = ? AND codigo_verificacao = ? AND codigo_expira_em > NOW()',
-            [email, codigo]
-        );
-        if (rows.length === 0) {
+        const usuario = await conferirCodigo(email, codigo, 'CADASTRO');
+        if (!usuario) {
             return res.status(400).json({ erro: 'Código inválido ou expirado.' });
         }
 
-        const usuario = rows[0];
-        await db.query('UPDATE usuarios SET verificado = TRUE, codigo_verificacao = NULL, codigo_expira_em = NULL WHERE id = ?', [usuario.id]);
+        await db.query(`UPDATE usuarios SET verificado = TRUE, ${LIMPA_CODIGO} WHERE id = ?`, [usuario.id]);
 
         const token = gerarToken(usuario);
         res.json({ token, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email } });
@@ -230,7 +278,7 @@ async function autenticarComTokenGoogle(credential) {
             // que só conhecia o e-mail. O dono real provou a posse via Google, então
             // descartamos a senha e o código pendentes.
             await db.query(
-                'UPDATE usuarios SET google_id = ?, verificado = TRUE, senha_hash = NULL, codigo_verificacao = NULL, codigo_expira_em = NULL WHERE id = ?',
+                `UPDATE usuarios SET google_id = ?, verificado = TRUE, senha_hash = NULL, ${LIMPA_CODIGO} WHERE id = ?`,
                 [googleId, usuario.id]
             );
         } else if (!usuario.google_id) {
@@ -271,15 +319,15 @@ router.post('/google-redirect', async (req, res) => {
 });
 
 // 5. Esqueci minha senha
-router.post('/esqueci-senha', limiterAuth, validar({ email: r.email() }), async (req, res) => {
+router.post('/esqueci-senha', limiterAuth, validar({ email: r.email() }), limiterEnvioCodigo, async (req, res) => {
     const { email } = req.dados;
     try {
         const [rows] = await db.query('SELECT id, nome FROM usuarios WHERE email = ?', [email]);
         if (rows.length > 0) {
             const codigo = gerarCodigo6Digitos();
             await db.query(
-                'UPDATE usuarios SET codigo_verificacao = ?, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?',
-                [codigo, rows[0].id]
+                "UPDATE usuarios SET codigo_verificacao = ?, codigo_tipo = 'RESET', codigo_tentativas = 0, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?",
+                [hashCodigo(codigo), rows[0].id]
             );
             await enviarEmailCodigo(email, rows[0].nome, codigo, 'Recuperação de senha - DiCar');
         }
@@ -299,16 +347,13 @@ router.post('/redefinir-senha', limiterAuth, validar({ email: r.email(), codigo:
     }
 
     try {
-        const [rows] = await db.query(
-            'SELECT id FROM usuarios WHERE email = ? AND codigo_verificacao = ? AND codigo_expira_em > NOW()',
-            [email, codigo]
-        );
-        if (rows.length === 0) return res.status(400).json({ erro: 'Código inválido ou expirado.' });
+        const usuario = await conferirCodigo(email, codigo, 'RESET');
+        if (!usuario) return res.status(400).json({ erro: 'Código inválido ou expirado.' });
 
         const senhaHash = await bcrypt.hash(novaSenha, 10);
         await db.query(
-            'UPDATE usuarios SET senha_hash = ?, verificado = TRUE, codigo_verificacao = NULL, codigo_expira_em = NULL WHERE id = ?',
-            [senhaHash, rows[0].id]
+            `UPDATE usuarios SET senha_hash = ?, verificado = TRUE, ${LIMPA_CODIGO} WHERE id = ?`,
+            [senhaHash, usuario.id]
         );
         res.json({ mensagem: 'Senha alterada com sucesso!' });
     } catch (err) {

@@ -1,6 +1,7 @@
 -- Schema do DiCar
 -- Gerado a partir do dump de produção (TiDB Serverless 7.5.6, compatível com MySQL 8) em 28/12/2026.
--- Reflete o banco como ele está hoje; mudanças futuras devem entrar como migrations numeradas.
+-- Reflete o banco depois de aplicar as migrations em db/migrations/ (001 e 002).
+-- Mudanças futuras entram como novas migrations numeradas, e este arquivo é atualizado junto.
 --
 -- Diferenças em relação ao dump original:
 --   * sem DROP TABLE (rodar este arquivo nunca apaga dados);
@@ -12,19 +13,21 @@
 --   abastecimentos.litros, manutencoes.categoria, manutencoes.local_servico,
 --   pendencias.categoria, pendencias.custo_estimado
 --
--- Atenção: a collation é utf8mb4_bin (binária), então comparações de e-mail diferenciam
--- maiúsculas de minúsculas. Ver item A7 do DIAGNOSTICO_DICAR.md.
+-- Atenção: a collation é utf8mb4_bin (binária), então comparações de texto diferenciam
+-- maiúsculas de minúsculas. Por isso a API normaliza os e-mails para minúsculas.
 
 SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `id` int NOT NULL AUTO_INCREMENT,
   `nome` varchar(100) NOT NULL,
-  `email` varchar(120) NOT NULL,
+  `email` varchar(120) NOT NULL, -- sempre em minúsculas (migration 001)
   `senha_hash` varchar(255) DEFAULT NULL,
   `google_id` varchar(100) DEFAULT NULL,
   `verificado` tinyint(1) DEFAULT '0',
-  `codigo_verificacao` varchar(6) DEFAULT NULL,
+  `codigo_verificacao` varchar(64) DEFAULT NULL, -- SHA-256 do código (migration 002)
+  `codigo_tipo` enum('CADASTRO','RESET') DEFAULT NULL,
+  `codigo_tentativas` int NOT NULL DEFAULT 0,
   `codigo_expira_em` datetime DEFAULT NULL,
   `criado_em` timestamp DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -123,4 +126,12 @@ CREATE TABLE IF NOT EXISTS `abastecimentos` (
   PRIMARY KEY (`id`),
   KEY `fk_abastecimentos_veiculo` (`veiculo_id`),
   CONSTRAINT `fk_abastecimentos_veiculo` FOREIGN KEY (`veiculo_id`) REFERENCES `veiculos` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `rate_limits` (
+  `chave` varchar(191) NOT NULL, -- 'ip:<ip>' ou 'email:<email>'
+  `total` int NOT NULL,
+  `expira_em` datetime NOT NULL,
+  PRIMARY KEY (`chave`),
+  KEY `idx_rate_limits_expira` (`expira_em`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
