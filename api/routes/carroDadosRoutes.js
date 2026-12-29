@@ -4,6 +4,7 @@ const verificarToken = require('../middlewares/auth');
 const exigirDonoVeiculo = require('../middlewares/donoVeiculo');
 const { r, aplicar, validar } = require('../validacao');
 const { registrarKm } = require('../hodometro');
+const { calcularConsumo } = require('../consumo');
 
 const router = express.Router();
 router.use(verificarToken);
@@ -53,7 +54,11 @@ const schemaPagamentoFixo = {
 
 const schemaAbastecimento = {
     data_abastecimento: r.data(),
-    valor: r.dinheiro()
+    valor: r.dinheiro(),
+    // Opcionais; com km, litros e tanque cheio o app calcula o consumo
+    km: r.inteiro(0, 9999999, { padrao: null }),
+    litros: r.decimal(9999.99, { padrao: null }),
+    tanque_cheio: r.booleano()
 };
 
 // ==================== PENDÊNCIAS ====================
@@ -285,23 +290,34 @@ router.delete('/:veiculoId/pagamentos-fixos/:pagamentoId', async (req, res) => {
 });
 
 router.post('/:veiculoId/abastecimentos', validar(schemaAbastecimento), async (req, res) => {
-    const { data_abastecimento, valor } = req.dados;
+    const { data_abastecimento, valor, km, litros, tanque_cheio } = req.dados;
     await db.query(
-        'INSERT INTO abastecimentos (veiculo_id, data_abastecimento, valor) VALUES (?, ?, ?)',
-        [req.params.veiculoId, data_abastecimento, valor]
+        'INSERT INTO abastecimentos (veiculo_id, data_abastecimento, valor, km, litros, tanque_cheio) VALUES (?, ?, ?, ?, ?, ?)',
+        [req.params.veiculoId, data_abastecimento, valor, km, litros, tanque_cheio]
     );
+    await registrarKm(req.params.veiculoId, km);
     res.status(201).json({ mensagem: 'Abastecimento salvo!' });
 });
 
+// Consumo médio (km/l) e custo por km, de tanque cheio a tanque cheio (ver api/consumo.js)
+router.get('/:veiculoId/consumo', async (req, res) => {
+    const [abastecimentos] = await db.query(
+        'SELECT id, data_abastecimento, valor, km, litros, tanque_cheio FROM abastecimentos WHERE veiculo_id = ? AND km IS NOT NULL ORDER BY km',
+        [req.params.veiculoId]
+    );
+    res.json(calcularConsumo(abastecimentos));
+});
+
 router.put('/:veiculoId/abastecimentos/:id', validar(schemaAbastecimento), async (req, res) => {
-    const { data_abastecimento, valor } = req.dados;
+    const { data_abastecimento, valor, km, litros, tanque_cheio } = req.dados;
     const [result] = await db.query(
-        'UPDATE abastecimentos SET data_abastecimento = ?, valor = ? WHERE id = ? AND veiculo_id = ?',
-        [data_abastecimento, valor, req.params.id, req.params.veiculoId]
+        'UPDATE abastecimentos SET data_abastecimento = ?, valor = ?, km = ?, litros = ?, tanque_cheio = ? WHERE id = ? AND veiculo_id = ?',
+        [data_abastecimento, valor, km, litros, tanque_cheio, req.params.id, req.params.veiculoId]
     );
     if (!(await encontrou(result, 'abastecimentos', req.params.id, req.params.veiculoId))) {
         return res.status(404).json({ erro: 'Abastecimento não encontrado.' });
     }
+    await registrarKm(req.params.veiculoId, km);
     res.json({ mensagem: 'Abastecimento atualizado!' });
 });
 
