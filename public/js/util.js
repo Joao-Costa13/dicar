@@ -8,6 +8,26 @@ function dataLocalISO(d = new Date()) {
     return `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`;
 }
 
+// Escapa texto para ser inserido em HTML (conteúdo ou atributo entre aspas)
+function esc(valor) {
+    return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Só devolve o link se ele for http(s); qualquer outro esquema (javascript:, data: ...) vira null
+function urlSegura(valor) {
+    try {
+        const url = new URL(String(valor ?? ''));
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    } catch {
+        return null;
+    }
+}
+
 if (typeof module !== 'undefined') {
-    module.exports = { dataLocalISO };
+    module.exports = { dataLocalISO, esc, urlSegura };
 }

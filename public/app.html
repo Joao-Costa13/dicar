@@ -358,6 +358,21 @@ let veiculoAtivoId = localStorage.getItem('dicar_veiculo_id');
 const hoje = () => dataLocalISO();
 document.getElementById('filtro-mes').value = hoje().slice(0, 7);
 
+// Registros carregados da API, por id. Os botões das listas passam só o id (número),
+// nunca o objeto em JSON: um apóstrofo no título ("Troca d'óleo") quebrava o onclick.
+const registros = { pendencias: new Map(), manutencoes: new Map(), fixos: new Map(), abastecimentos: new Map() };
+function guardar(mapa, lista) {
+    mapa.clear();
+    lista.forEach(item => mapa.set(item.id, item));
+}
+const buscar = (mapa, id) => (id === null || id === undefined ? null : mapa.get(Number(id)) || null);
+
+// Link externo seguro (só http/https), aberto em nova aba sem dar acesso a esta página
+function linkExterno(url, texto) {
+    const seguro = urlSegura(url);
+    return seguro ? `<a href="${esc(seguro)}" target="_blank" rel="noopener noreferrer" class="link-btn">${texto}</a>` : '';
+}
+
 const svgEdit = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
 const svgDel = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
@@ -396,7 +411,7 @@ async function iniciar() {
         veiculoAtivoId = veiculosLista[0].id;
         localStorage.setItem('dicar_veiculo_id', veiculoAtivoId);
     }
-    sel.innerHTML = veiculosLista.map(v => `<option value="${v.id}" ${v.id == veiculoAtivoId ? 'selected' : ''}>${v.modelo} • ${v.ano}</option>`).join('');
+    sel.innerHTML = veiculosLista.map(v => `<option value="${v.id}" ${v.id == veiculoAtivoId ? 'selected' : ''}>${esc(v.modelo)} • ${esc(v.ano)}</option>`).join('');
     carregarTudo();
 }
 
@@ -439,7 +454,8 @@ async function carregarTudo() {
 }
 
 // ==================== PENDÊNCIAS ====================
-function abrirModalPendencia(item = null) {
+function abrirModalPendencia(id = null) {
+    const item = buscar(registros.pendencias, id);
     document.getElementById('p-id').value = item ? item.id : '';
     document.getElementById('titulo-modal-pendencia').innerText = item ? 'Editar Pendência' : 'Nova Pendência';
     document.getElementById('p-titulo').value = item ? item.titulo : '';
@@ -455,26 +471,27 @@ async function deletarPendencia(id) {
 
 async function carregarPendencias() {
     const lista = await api(`/api/dados/${veiculoAtivoId}/pendencias`);
+    guardar(registros.pendencias, lista);
     document.getElementById('hero-contador').innerText = `${lista.length} pendência(s)`;
 
     const top3 = lista.slice(0, 3);
     document.getElementById('hero-lista').innerHTML = top3.length ? top3.map(p => `
         <div class="hero-item">
-            <div><strong>${p.titulo}</strong><span>Prioridade ${p.prioridade}</span></div>
-            <button class="hero-ok-btn" onclick='abrirConcluir(${JSON.stringify(p)})'>Concluir</button>
+            <div><strong>${esc(p.titulo)}</strong><span>Prioridade ${esc(p.prioridade)}</span></div>
+            <button class="hero-ok-btn" onclick="abrirConcluir(${p.id})">Concluir</button>
         </div>
     `).join('') : '<p style="font-size:13.5px; opacity:0.85;">Nenhuma pendência pendente no momento.</p>';
 
     document.getElementById('lista-pendencias').innerHTML = lista.length ? lista.map(p => `
         <div class="item-card">
             <div class="item-main">
-                <span class="badge badge-${p.prioridade}">${p.prioridade}</span>
-                <h4 style="margin-top:6px;">${p.titulo}</h4>
+                <span class="badge badge-${esc(p.prioridade)}">${esc(p.prioridade)}</span>
+                <h4 style="margin-top:6px;">${esc(p.titulo)}</h4>
             </div>
             <div class="item-right">
-                <button class="btn btn-primary btn-sm" onclick='abrirConcluir(${JSON.stringify(p)})'>OK</button>
+                <button class="btn btn-primary btn-sm" onclick="abrirConcluir(${p.id})">OK</button>
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick='abrirModalPendencia(${JSON.stringify(p)})'>${svgEdit}</button>
+                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalPendencia(${p.id})">${svgEdit}</button>
                     <button class="mini-icon-btn del" title="Excluir" onclick="deletarPendencia(${p.id})">${svgDel}</button>
                 </div>
             </div>
@@ -482,7 +499,9 @@ async function carregarPendencias() {
     `).join('') : '<p style="color:var(--text-sec); font-size:14px;">Tudo em dia por aqui.</p>';
 }
 
-function abrirConcluir(p) {
+function abrirConcluir(id) {
+    const p = buscar(registros.pendencias, id);
+    if (!p) return;
     document.getElementById('conc-id').value = p.id;
     document.getElementById('titulo-concluir').innerText = `Concluir: ${p.titulo}`;
     const importante = p.prioridade !== 'BAIXA';
@@ -503,7 +522,8 @@ function abrirConcluir(p) {
 }
 
 // ==================== MANUTENÇÕES ====================
-function abrirModalManutencao(m = null) {
+function abrirModalManutencao(id = null) {
+    const m = buscar(registros.manutencoes, id);
     document.getElementById('m-id').value = m ? m.id : '';
     document.getElementById('titulo-modal-manutencao').innerText = m ? 'Editar Manutenção' : 'Registrar Manutenção';
     document.getElementById('m-titulo').value = m ? m.titulo : '';
@@ -535,28 +555,29 @@ async function deletarManutencao(id) {
 
 async function carregarManutencoes() {
     const lista = await api(`/api/dados/${veiculoAtivoId}/manutencoes`);
+    guardar(registros.manutencoes, lista);
     const renderItem = (m) => {
         const total = Number(m.valor || 0) + Number(m.valor_mao_obra || 0);
         const proxTxt = [
-            m.data_proxima ? `Prev: ${m.data_proxima.split('-').reverse().join('/')}` : '',
+            m.data_proxima ? `Prev: ${esc(m.data_proxima.split('-').reverse().join('/'))}` : '',
             m.km_proxima ? `Próx: ${Number(m.km_proxima).toLocaleString()} km` : ''
         ].filter(Boolean).join(' ou ');
 
         return `
         <div class="item-card">
             <div class="item-main">
-                <h4>${m.titulo}</h4>
+                <h4>${esc(m.titulo)}</h4>
                 <div class="item-meta">
                     ${new Date(m.data_servico).toLocaleDateString('pt-BR', {timeZone:'UTC'})}
                     ${m.km_servico ? ` • ${Number(m.km_servico).toLocaleString()} km` : ''}
                     ${proxTxt ? `<br><span style="color:var(--primary); font-weight:600;">${proxTxt}</span>` : ''}
-                    ${m.link_comprovante ? `<br><a href="${m.link_comprovante}" target="_blank" class="link-btn">Ver nota no Drive ↗</a>` : ''}
+                    ${urlSegura(m.link_comprovante) ? `<br>${linkExterno(m.link_comprovante, 'Ver nota no Drive ↗')}` : ''}
                 </div>
             </div>
             <div class="item-right">
                 ${total > 0 ? `<div class="price-tag">${moeda(total)}${Number(m.valor_mao_obra) > 0 ? `<span class="price-sub">M.O: ${moeda(m.valor_mao_obra)}</span>` : ''}</div>` : ''}
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick='abrirModalManutencao(${JSON.stringify(m)})'>${svgEdit}</button>
+                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalManutencao(${m.id})">${svgEdit}</button>
                     <button class="mini-icon-btn del" title="Excluir" onclick="deletarManutencao(${m.id})">${svgDel}</button>
                 </div>
             </div>
@@ -607,7 +628,8 @@ async function carregarFinanciamento() {
         </div>`;
 }
 
-function abrirModalFixo(f = null) {
+function abrirModalFixo(id = null) {
+    const f = buscar(registros.fixos, id);
     document.getElementById('f-id').value = f ? f.id : '';
     document.getElementById('titulo-modal-fixo').innerText = f ? 'Editar Despesa Fixa' : 'Nova Despesa Fixa';
     document.getElementById('f-titulo').value = f ? f.titulo : '';
@@ -617,7 +639,9 @@ function abrirModalFixo(f = null) {
     abrirModal('modal-fixo');
 }
 
-function abrirModalPagarFixo(f) {
+function abrirModalPagarFixo(id) {
+    const f = buscar(registros.fixos, id);
+    if (!f) return;
     document.getElementById('pf-id').value = f.id;
     document.getElementById('titulo-pagar-fixo').innerText = `Pagar: ${f.titulo}`;
     document.getElementById('pf-valor').value = f.valor_padrao;
@@ -625,8 +649,9 @@ function abrirModalPagarFixo(f) {
 
     const boxDrive = document.getElementById('pf-box-drive');
     const btnDrive = document.getElementById('pf-btn-drive');
-    if (f.link_pasta_drive) {
-        btnDrive.href = f.link_pasta_drive;
+    const linkDrive = urlSegura(f.link_pasta_drive);
+    if (linkDrive) {
+        btnDrive.href = linkDrive;
         boxDrive.classList.remove('hidden');
     } else {
         boxDrive.classList.add('hidden');
@@ -646,7 +671,8 @@ async function deletarFixo(id) {
     carregarCustos();
 }
 
-function abrirModalAbastecimento(a = null) {
+function abrirModalAbastecimento(id = null) {
+    const a = buscar(registros.abastecimentos, id);
     document.getElementById('a-id').value = a ? a.id : '';
     document.getElementById('titulo-modal-abast').innerText = a ? 'Editar Abastecimento' : 'Registrar Abastecimento';
     document.getElementById('a-data').value = a ? a.data_abastecimento.split('T')[0] : hoje();
@@ -663,6 +689,8 @@ async function deletarAbastecimento(id) {
 async function carregarCustos() {
     const mes = document.getElementById('filtro-mes').value;
     const dados = await api(`/api/dados/${veiculoAtivoId}/custos/${mes}`);
+    guardar(registros.fixos, dados.fixos);
+    guardar(registros.abastecimentos, dados.abastecimentos);
 
     let totalFixosPagos = 0;
     document.getElementById('lista-fixos').innerHTML = dados.fixos.map(f => {
@@ -670,18 +698,18 @@ async function carregarCustos() {
         return `
         <div class="item-card">
             <div class="item-main">
-                <h4>${f.titulo} • Dia ${f.dia_vencimento}</h4>
+                <h4>${esc(f.titulo)} • Dia ${esc(f.dia_vencimento)}</h4>
                 <div class="item-meta">
                     ${f.pagamento_id ? `<span class="badge badge-OK">Pago (${moeda(f.valor_pago)})</span>` : `Valor base: ${moeda(f.valor_padrao)}`}
-                    ${f.link_pasta_drive ? ` • <a href="${f.link_pasta_drive}" target="_blank" class="link-btn">Pasta Drive ↗</a>` : ''}
+                    ${urlSegura(f.link_pasta_drive) ? ` • ${linkExterno(f.link_pasta_drive, 'Pasta Drive ↗')}` : ''}
                 </div>
             </div>
             <div class="item-right">
                 ${!f.pagamento_id
-                    ? `<button class="btn btn-primary btn-sm" onclick='abrirModalPagarFixo(${JSON.stringify(f)})'>Pagar</button>`
+                    ? `<button class="btn btn-primary btn-sm" onclick="abrirModalPagarFixo(${f.id})">Pagar</button>`
                     : `<button class="btn btn-outline btn-sm" onclick="desfazerPagamentoFixo(${f.pagamento_id})">Desfazer</button>`}
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick='abrirModalFixo(${JSON.stringify(f)})'>${svgEdit}</button>
+                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalFixo(${f.id})">${svgEdit}</button>
                     <button class="mini-icon-btn del" title="Excluir" onclick="deletarFixo(${f.id})">${svgDel}</button>
                 </div>
             </div>
@@ -701,7 +729,7 @@ async function carregarCustos() {
             <div class="item-right">
                 <div class="price-tag">${moeda(a.valor)}</div>
                 <div class="action-icons">
-                    <button class="mini-icon-btn" title="Editar" onclick='abrirModalAbastecimento(${JSON.stringify(a)})'>${svgEdit}</button>
+                    <button class="mini-icon-btn" title="Editar" onclick="abrirModalAbastecimento(${a.id})">${svgEdit}</button>
                     <button class="mini-icon-btn del" title="Excluir" onclick="deletarAbastecimento(${a.id})">${svgDel}</button>
                 </div>
             </div>

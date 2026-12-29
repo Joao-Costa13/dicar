@@ -16,3 +16,30 @@ test('B2: virada de mês e de ano no horário local', () => {
     assert.equal(dataLocalISO(new Date(2026, 11, 31, 23, 59)), '2026-12-31');
     assert.equal(dataLocalISO(new Date(2027, 0, 1, 0, 0)), '2027-01-01');
 });
+
+// ==================== B1/S6: escape e links ====================
+const fs = require('fs');
+const path = require('path');
+const { esc, urlSegura } = require('../public/js/util.js');
+
+test('B1: esc neutraliza apóstrofo, aspas e tags', () => {
+    assert.equal(esc("Troca d'óleo"), 'Troca d&#39;óleo');
+    assert.equal(esc('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+    assert.equal(esc(null), '');
+    assert.equal(esc(2004), '2004');
+});
+
+test('S6: urlSegura só aceita http(s)', () => {
+    assert.equal(urlSegura('https://drive.google.com/a?b=1'), 'https://drive.google.com/a?b=1');
+    assert.equal(urlSegura('javascript:alert(1)'), null);
+    assert.equal(urlSegura(' JavaScript:alert(1)'), null);
+    assert.equal(urlSegura('data:text/html,oi'), null);
+    assert.equal(urlSegura('não é link'), null);
+    assert.equal(urlSegura(null), null);
+});
+
+test('B1: app.html não passa objetos em JSON dentro de onclick', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../public/app.html'), 'utf8');
+    assert.doesNotMatch(html, /onclick='[^']*JSON\.stringify/);
+    assert.doesNotMatch(html, /onclick="[^"]*JSON\.stringify/);
+});
