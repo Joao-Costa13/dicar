@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node api/index.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -21,5 +22,8 @@
     "mysql2": "^3.27.0",
     "nodemailer": "^11.1.0",
     "resend": "^6.50.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

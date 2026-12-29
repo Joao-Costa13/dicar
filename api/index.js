@@ -18,7 +18,9 @@ app.use('/api/dados', carroDadosRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'DiCar API online' }));
 
-if (process.env.NODE_ENV !== 'production') {
+// Só sobe o servidor quando executado direto (`node api/index.js`).
+// Na Vercel e nos testes o módulo é importado e quem controla o servidor é quem importa.
+if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => console.log(`Servidor rodando em http://localhost:${PORT}`));
 }
